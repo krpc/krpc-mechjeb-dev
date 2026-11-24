@@ -5,6 +5,10 @@ The changes kRPC's service made before then are in kRPC's own changelog.
 
 - `OperationTransfer` with `Capture` off meets the target again, as MechJeb dev-2.16.0.0-2123
   fixes. `MatchOrbit` and `LagTime` are ignored without `Capture`
+- Autostaging keeps a drop tank with a built-in separation motor until the tank is empty, as in
+  MechJeb dev-2.16.0.0-2121. It dropped such boosters once the launch clamps released
+- PSG's automatic `DragCoefficient` and `ReferenceArea` leave out the parts that stay on the
+  pad, such as a launch tower, as in MechJeb dev-2.16.0.0-2128
 - Add `ManeuverPlanner.BurnDuration`, MechJeb's estimate of the time to burn a change in
   velocity, and of the time into the burn at which half of it is made
 
