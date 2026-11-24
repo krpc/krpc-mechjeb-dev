@@ -6,6 +6,7 @@ from mechjeb_test_case import (
     CRAFT,
     MechJebInOrbitTestCase,
     MechJebTestCase,
+    mechjeb,
 )
 
 
@@ -326,7 +327,7 @@ class TestManeuverPlannerTransferToVessel(MechJebTestCase):
         )
         cls.set_circular_orbit("Kerbin", 100000)
         cls.conn = cls.connect()
-        cls.mj = cls.conn.mech_jeb
+        cls.mj = mechjeb(cls.conn)
         cls.sc = cls.conn.space_center
         cls.wait_until(lambda: cls.mj.ready)
         cls.vessel.control.activate_next_stage()

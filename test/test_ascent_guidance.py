@@ -1,6 +1,6 @@
 import unittest
 
-from mechjeb_test_case import MechJebTestCase
+from mechjeb_test_case import MechJebTestCase, mechjeb
 
 
 class TestAscentGuidance(MechJebTestCase):
@@ -210,7 +210,7 @@ class TestAscentGuidancePSG(MechJebTestCase):
     def setUpClass(cls):
         cls.vessel = cls.launch("Kerbal X")
         cls.conn = cls.connect()
-        cls.mj = cls.conn.mech_jeb
+        cls.mj = mechjeb(cls.conn)
         cls.sc = cls.conn.space_center
         cls.wait_until(lambda: cls.mj.ready)
 
