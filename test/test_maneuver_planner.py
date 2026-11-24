@@ -10,7 +10,18 @@ from mechjeb_test_case import (
 )
 
 
+def reset_capture(mj):
+    """Set OperationTransfer.Capture to MechJeb's default. It is a global setting, which the
+    Minmus tutorial turns off."""
+    mj.maneuver_planner.operation_transfer.capture = True
+
+
 class TestManeuverPlanner(MechJebTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        reset_capture(cls.mj)
+
     def test_settings(self):
         planner = self.mj.maneuver_planner
         self.assert_settings(
@@ -330,6 +341,7 @@ class TestManeuverPlannerTransferToVessel(MechJebTestCase):
         cls.mj = mechjeb(cls.conn)
         cls.sc = cls.conn.space_center
         cls.wait_until(lambda: cls.mj.ready)
+        reset_capture(cls.mj)
         cls.vessel.control.activate_next_stage()
         cls.planner = cls.mj.maneuver_planner
         cls.target = next(v for v in cls.sc.vessels if v != cls.vessel)
