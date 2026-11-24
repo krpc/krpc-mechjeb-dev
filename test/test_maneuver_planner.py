@@ -284,6 +284,26 @@ class TestNodeExecution(MechJebInOrbitTestCase):
         finally:
             planner.autowarp = True
 
+    def test_burn_duration(self):
+        delta_v = 100
+        # The rocket equation, for the current stage at full thrust
+        exhaust_velocity = self.vessel.vacuum_specific_impulse * 9.80665
+        mass = self.vessel.mass
+        burned = mass * (1 - math.exp(-delta_v / exhaust_velocity))
+        expected = burned * exhaust_velocity / self.vessel.available_thrust
+        duration, half_burn_time = self.planner.burn_duration(delta_v)
+        self.assertAlmostEqual(expected, duration, delta=0.05 * expected)
+        # MechJeb takes each stage's average acceleration, so a burn within one stage is
+        # half done at half its duration
+        self.assertAlmostEqual(duration / 2, half_burn_time, places=6)
+        self.assertEqual((0, 0), self.planner.burn_duration(0))
+
+    def test_burn_duration_invalid(self):
+        for delta_v in (-1, math.inf, math.nan):
+            with self.subTest(delta_v=delta_v):
+                with self.assertRaisesRegex(ValueError, "finite and not negative"):
+                    self.planner.burn_duration(delta_v)
+
     def test_without_node(self):
         planner = self.planner
         for execute in (planner.execute_next_node, planner.execute_all_nodes):

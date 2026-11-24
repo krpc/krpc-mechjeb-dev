@@ -282,6 +282,7 @@ MechJeb.ManeuverPlanner.OperationResonantOrbit
 MechJeb.ManeuverPlanner.OperationSemiMajor
 MechJeb.ManeuverPlanner.OperationTransfer
 MechJeb.ManeuverPlanner.AbortNodeExecution
+MechJeb.ManeuverPlanner.BurnDuration
 MechJeb.ManeuverPlanner.ExecuteAllNodes
 MechJeb.ManeuverPlanner.ExecuteNextNode
 MechJeb.ManeuverPlanner.Autowarp
