@@ -48,6 +48,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   `EntryAngleOfAttack` and `EntryAngle`, the entry settings of MechJeb dev-2.16.0.0-2132
 - Add `LandingGuidance.KeepDescending` and `KeepDescendingAvailable`, MechJeb dev-2.16.0.0-2193's
   descent without a hover on a body without an atmosphere. It is on by default
+- Add `LandingGuidance.HoverslamBraking` and `HoverslamBrakingAvailable`, MechJeb
+  dev-2.16.0.0-2196's braking with the hoverslam autopilot on a body without an atmosphere
 
 ## [v1.0.0]
 

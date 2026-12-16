@@ -27,6 +27,8 @@ namespace KRPC.MechJeb
         static Func<object, double> entryAngle;
         static Field<object, bool> keepDescending;
         static Func<object, bool> keepDescendingAvailable;
+        static Field<object, bool> hoverslamBraking;
+        static Func<object, bool> hoverslamBrakingAvailable;
         static Field<object, bool> limiterMinThrottle;
         static Field<object, double> minThrottle;
         static Action<object, object> landAtPositionTarget;
@@ -55,6 +57,8 @@ namespace KRPC.MechJeb
             entryAngle = type.Method<Func<object, double>> ("EntryAngle");
             keepDescending = type.Field<object, bool> ("KeepDescending");
             keepDescendingAvailable = type.Getter<object, bool> ("KeepDescendingAvailable");
+            hoverslamBraking = type.Field<object, bool> ("HoverslamBraking");
+            hoverslamBrakingAvailable = type.Getter<object, bool> ("HoverslamBrakingAvailable");
             limiterMinThrottle = type.Field<object, bool> ("LimiterMinThrottle");
             minThrottle = Bindings.EditableDouble (type, "MinThrottle");
             landAtPositionTarget = type.Method<Action<object, object>> ("LandAtPositionTarget");
@@ -269,6 +273,32 @@ namespace KRPC.MechJeb
         [KRPCProperty]
         public bool KeepDescendingAvailable {
             get { return keepDescendingAvailable (Instance); }
+        }
+
+        /// <summary>
+        /// Whether the hoverslam autopilot flies the braking: one burn as late as it can start,
+        /// then its vertical descent. MechJeb's window calls it the "Hoverslam" braking, and
+        /// the other the "Classic" one.
+        /// </summary>
+        /// <remarks>
+        /// Applies where <see cref="HoverslamBrakingAvailable"/>. The settings of
+        /// <see cref="MechJeb.HoverslamAutopilot"/> then apply to the braking, in place of
+        /// <see cref="TouchdownSpeed"/>, <see cref="Autowarp"/> and
+        /// <see cref="KeepDescending"/>.
+        /// </remarks>
+        [KRPCProperty]
+        public bool HoverslamBraking {
+            get { return hoverslamBraking.Get (Instance); }
+            set { hoverslamBraking.Set (Instance, value); }
+        }
+
+        /// <summary>
+        /// Whether <see cref="HoverslamBraking"/> applies: the body the vessel is at has no
+        /// atmosphere, and the hoverslam autopilot is not locked.
+        /// </summary>
+        [KRPCProperty]
+        public bool HoverslamBrakingAvailable {
+            get { return hoverslamBrakingAvailable (Instance); }
         }
 
         /// <summary>
