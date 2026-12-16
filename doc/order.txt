@@ -249,6 +249,7 @@ MechJeb.LandingGuidance.AbortAutoland
 MechJeb.LandingGuidance.TouchdownSpeed
 MechJeb.LandingGuidance.GetTargetPosition
 MechJeb.LandingGuidance.GetTargetString
+MechJeb.LandingGuidance.GetTargetSlope
 MechJeb.LandingGuidance.PickTargetOnMap
 MechJeb.LandingGuidance.SetTarget
 MechJeb.LandingGuidance.Autowarp

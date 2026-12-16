@@ -40,6 +40,7 @@ namespace KRPC.MechJeb
         static Action<object, global::CelestialBody, double, double> setPositionTarget;
         static Func<object, string> getPositionTargetString;
         static Func<object, Vector3d> getPositionTargetPosition;
+        static Func<object, double> targetSlope;
         static Action<object> pickPositionTargetOnMap;
 
         internal static new void Load ()
@@ -74,6 +75,7 @@ namespace KRPC.MechJeb
             setPositionTarget = target.Method<Action<object, global::CelestialBody, double, double>> ("SetPositionTarget");
             getPositionTargetString = target.Method<Func<object, string>> ("GetPositionTargetString");
             getPositionTargetPosition = target.Method<Func<object, Vector3d>> ("GetPositionTargetPosition");
+            targetSlope = target.Getter<object, double> ("TargetSlope");
             pickPositionTargetOnMap = target.Method<Action<object>> ("PickPositionTargetOnMap");
         }
 
@@ -167,6 +169,17 @@ namespace KRPC.MechJeb
         {
             CheckTarget ();
             return getPositionTargetPosition (TargetModule).ToTuple ();
+        }
+
+        /// <summary>
+        /// The steepest slope of the ground at the landing target, in degrees. Throws an
+        /// exception if there is no landing target.
+        /// </summary>
+        [KRPCMethod]
+        public double GetTargetSlope ()
+        {
+            CheckTarget ();
+            return targetSlope (TargetModule);
         }
 
         /// <summary>

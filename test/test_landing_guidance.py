@@ -63,11 +63,14 @@ class TestLandingGuidance(MechJebTestCase):
             self.wait_until(lambda: target.position_target_exists)
             self.assertNotEqual("", landing.get_target_string())
             self.assertEqual(3, len(landing.get_target_position()))
+            # The launch pad is flat
+            self.assertLess(landing.get_target_slope(), 10)
         finally:
             self.sc.clear_target()
             self.wait_while(lambda: target.position_target_exists)
-        with self.assertRaisesRegex(RuntimeError, "no landing target"):
-            landing.get_target_position()
+        for get in (landing.get_target_position, landing.get_target_slope):
+            with self.assertRaisesRegex(RuntimeError, "no landing target"):
+                get()
 
     def test_landed(self):
         landing = self.mj.landing_guidance

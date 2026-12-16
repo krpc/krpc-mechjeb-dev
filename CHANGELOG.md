@@ -54,6 +54,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   progress first, as MechJeb's "Land somewhere" does since dev-2.16.0.0-2171
 - Add `LandingGuidance.Phase` and `Detail`, the phase and status line that MechJeb
   dev-2.16.0.0-2195 shows in Landing Guidance
+- Add `LandingGuidance.GetTargetSlope`, the slope of the ground at the landing target that
+  MechJeb dev-2.16.0.0-2197 shows in Landing Guidance
 
 ## [v1.0.0]
 
