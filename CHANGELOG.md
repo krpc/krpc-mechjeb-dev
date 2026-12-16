@@ -26,6 +26,24 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   ascending node, as in MechJeb dev-2.16.0.0-2190
 - The classic ascent's circularization and the rendezvous autopilot turn
   `ManeuverPlanner.RCSOnly` off, as in MechJeb dev-2.16.0.0-2139
+- MechJeb's changes up to dev-2.16.0.0-2223 that change what the service does:
+  - Maneuver planner: changes of periapsis, apoapsis and eccentricity and circularizations make
+    the cheapest burn (2161), the transfer finds earlier windows (2162), and the operations plan
+    on hyperbolic orbits (2156–2160)
+  - The node executor keeps a burn on the engines across a gap between stages (2139)
+  - Landing guidance: a new deorbit and entry (2132, 2165, 2194), landing predictions that no
+    longer change KSP's lift and drag curves (2132), and a descent on airless bodies that does
+    not stop to hover (2193). It gives back the Translatron's kill horizontal speed (2149) and the
+    RCS group (2191) as it found them
+  - The hoverslam plans with 10 % of its thrust in reserve, and steers in the vertical
+    descent (2196)
+  - Thrust limiter: the overheat limit looks at the running engines only, an acceleration limit
+    below the engines' minimum thrust holds the throttle at 0.01, and preventing jet flameout no
+    longer holds back rockets (2147, 2213)
+  - With RssMode on, MechJeb no longer overwrites the throttle that kRPC sets (2215)
+  - A fairing holds back the other parts of its stage until the fairing conditions are met (2175)
+  - The attitude controllers estimate lower torque (2178, 2181), and MechJeb resets the Better
+    controller's tuning once (2183)
 
 ## [v1.0.0]
 
