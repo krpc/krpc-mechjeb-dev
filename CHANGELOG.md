@@ -60,6 +60,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   MechJeb dev-2.16.0.0-2196, 10 % by default
 - Add `AscentGuidance.Phase`, `Skips` and `Detail`, the phases and status line that MechJeb
   dev-2.16.0.0-2207 shows in the Ascent window
+- Add `PSGSettings.ProgressSteps`, `ProgressStepsDone` and `ProgressStepName`, the progress of
+  guidance's first solve that MechJeb dev-2.16.0.0-2207 shows before liftoff
 
 ## [v1.0.0]
 

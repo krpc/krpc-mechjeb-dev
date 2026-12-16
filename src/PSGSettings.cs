@@ -30,6 +30,9 @@ namespace KRPC.MechJeb
         static Field<object, double> maxCoast;
         static Field<object, double> minCoast;
         static Field<object, double> ullageLeadTime;
+        static Field<object, int> progressSteps;
+        static Field<object, double> progressStepsDone;
+        static Field<object, string> progressStepName;
         static Func<object, bool> hasSolution;
         static Func<object, string> guidanceStatus;
         static Func<object, double> tgo;
@@ -52,6 +55,9 @@ namespace KRPC.MechJeb
             minDeltaV = Bindings.EditableDouble (simulation, "MinDeltaV");
             maxCoast = Bindings.EditableDouble (simulation, "MaxCoast");
             minCoast = Bindings.EditableDouble (simulation, "MinCoast");
+            progressSteps = simulation.Field<object, int> ("ProgressSteps");
+            progressStepsDone = simulation.Field<object, double> ("ProgressStepsDone");
+            progressStepName = simulation.Field<object, string> ("ProgressStepName");
             var autopilot = Bindings.Type ("MuMech." + autopilotName);
             ullageLeadTime = Bindings.EditableDouble (autopilot, "UllageLeadTime");
             hasSolution = autopilot.Getter<object, bool> ("HasSolution");
@@ -198,6 +204,33 @@ namespace KRPC.MechJeb
         [KRPCProperty]
         public bool HasSolution {
             get { return hasSolution (Autopilot); }
+        }
+
+        /// <summary>
+        /// The number of steps of the first solve of guidance, which MechJeb's window shows
+        /// before liftoff. 0 while no first solve runs.
+        /// </summary>
+        [KRPCProperty]
+        public int ProgressSteps {
+            get { return progressSteps.Get (Simulation); }
+        }
+
+        /// <summary>
+        /// The steps of the first solve done, with a half for the step running: 1.5 while
+        /// the second runs. 0 while no first solve runs.
+        /// </summary>
+        [KRPCProperty]
+        public double ProgressStepsDone {
+            get { return progressStepsDone.Get (Simulation); }
+        }
+
+        /// <summary>
+        /// What the step of the first solve that runs now does, such as
+        /// <c>Adding the unguided stages</c>. An empty string while no first solve runs.
+        /// </summary>
+        [KRPCProperty]
+        public string ProgressStepName {
+            get { return progressStepName.Get (Simulation) ?? string.Empty; }
         }
 
         /// <summary>

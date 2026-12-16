@@ -133,6 +133,9 @@ MechJeb.PSGSettings.UllageLeadTime
 MechJeb.PSGSettings.SpinupLeadTime
 MechJeb.PSGSettings.SpinupAngularVelocity
 MechJeb.PSGSettings.HasSolution
+MechJeb.PSGSettings.ProgressSteps
+MechJeb.PSGSettings.ProgressStepsDone
+MechJeb.PSGSettings.ProgressStepName
 MechJeb.PSGSettings.GuidanceStatus
 MechJeb.PSGSettings.TimeToGo
 MechJeb.PSGSettings.VelocityToGo

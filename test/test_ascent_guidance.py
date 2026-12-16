@@ -126,6 +126,9 @@ class TestAscentGuidance(MechJebTestCase):
         self.assertIsInstance(ascent.settings.current_max_angle_of_attack, float)
         self.assertFalse(psg.has_solution)
         self.assertIsInstance(psg.guidance_status, str)
+        self.assertEqual(0, psg.progress_steps)
+        self.assertEqual(0, psg.progress_steps_done)
+        self.assertEqual("", psg.progress_step_name)
         phases = self.mj.AscentPhase
         self.assertEqual(phases.none, ascent.phase)
         self.assertFalse(ascent.skips(phases.orbit))
