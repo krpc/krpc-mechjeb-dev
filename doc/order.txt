@@ -144,6 +144,9 @@ MechJeb.PSGSettings.Heading
 MechJeb.AttitudeAdjustment
 MechJeb.AttitudeAdjustment.RCSAuto
 MechJeb.AttitudeAdjustment.Controller
+MechJeb.AttitudeAdjustment.MaxStoppingAngle
+MechJeb.AttitudeAdjustment.NoseFirst
+MechJeb.AttitudeAdjustment.RollFadeAngle
 MechJeb.AttitudeController
 MechJeb.AttitudeController.MJ
 MechJeb.AttitudeController.Kos

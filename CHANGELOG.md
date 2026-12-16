@@ -64,6 +64,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   guidance's first solve that MechJeb dev-2.16.0.0-2207 shows before liftoff
 - Add `Autostaging.Autostage`, the Autostage switch of the Utilities window, which MechJeb
   dev-2.16.0.0-2170 moved to the staging controller
+- Add `AttitudeAdjustment.MaxStoppingAngle`, `NoseFirst` and `RollFadeAngle`, settings of the
+  Better controller from MechJeb dev-2.16.0.0-2182 and 2183
 
 ## [v1.0.0]
 

@@ -14,6 +14,12 @@ namespace KRPC.MechJeb
         static Field<object, bool> rcsAuto;
         static Field<object, int> activeController;
         static Action<object, int> setActiveController;
+        static Func<object, System.Collections.IList> controllers;
+        static Type betterControllerType;
+        static Action<object> upgradeSettings;
+        static Field<object, double> maxStoppingAngle;
+        static Field<object, bool> useNosePointing;
+        static Field<object, double> rollFadeAngle;
 
         internal static new void Load ()
         {
@@ -21,6 +27,13 @@ namespace KRPC.MechJeb
             rcsAuto = type.Field<object, bool> ("RCSAuto");
             activeController = type.Field<object, int> ("ActiveController");
             setActiveController = type.Method<Action<object, int>> ("SetActiveController");
+            controllers = type.Getter<object, System.Collections.IList> ("_controllers");
+            var better = Bindings.Type ("MuMech.AttitudeControllers.BetterController");
+            betterControllerType = better.Type;
+            upgradeSettings = better.Method<Action<object>> ("UpgradeSettings");
+            maxStoppingAngle = Bindings.EditableDouble (better, "MaxStoppingAngle");
+            useNosePointing = better.Field<object, bool> ("UseNosePointing");
+            rollFadeAngle = Bindings.EditableDouble (better, "RollFadeAngle");
         }
 
         internal AttitudeAdjustment () : base ("MechJebModuleAttitudeController")
@@ -35,6 +48,59 @@ namespace KRPC.MechJeb
         public bool RCSAuto {
             get { return rcsAuto.Get (Instance); }
             set { rcsAuto.Set (Instance, value); }
+        }
+
+        /// <summary>
+        /// MechJeb's Better controller, with its settings brought up to date, as MechJeb does
+        /// before it engages the controller.
+        /// </summary>
+        object BetterController {
+            get {
+                foreach (var controller in controllers (Instance)) {
+                    if (betterControllerType != null && betterControllerType.IsInstanceOfType (controller)) {
+                        upgradeSettings (controller);
+                        return controller;
+                    }
+                }
+                throw new MJServiceException ("MechJeb's Better attitude controller not found");
+            }
+        }
+
+        /// <summary>
+        /// The largest angle, in degrees, that a stop at full torque may take from the fastest
+        /// turn rate. 0 leaves the rate to the stopping and flip times.
+        /// </summary>
+        /// <remarks>Applies to the <see cref="AttitudeController.Better"/> controller.</remarks>
+        [KRPCProperty]
+        public double MaxStoppingAngle {
+            get { return maxStoppingAngle.Get (BetterController); }
+            set { maxStoppingAngle.Set (BetterController, value); }
+        }
+
+        /// <summary>
+        /// Whether pitch and yaw follow the shortest turn of the nose, with roll blended in
+        /// between <see cref="RollFadeAngle"/> and the roll control range. MechJeb's window
+        /// calls it "Nose first, roll blended in".
+        /// </summary>
+        /// <remarks>Applies to the <see cref="AttitudeController.Better"/> controller.</remarks>
+        [KRPCProperty]
+        public bool NoseFirst {
+            get { return useNosePointing.Get (BetterController); }
+            set { useNosePointing.Set (BetterController, value); }
+        }
+
+        /// <summary>
+        /// The error of the nose's direction, in degrees, above which the controller does not
+        /// roll.
+        /// </summary>
+        /// <remarks>
+        /// Applies to the <see cref="AttitudeController.Better"/> controller, with
+        /// <see cref="NoseFirst"/>.
+        /// </remarks>
+        [KRPCProperty]
+        public double RollFadeAngle {
+            get { return rollFadeAngle.Get (BetterController); }
+            set { rollFadeAngle.Set (BetterController, value); }
         }
 
         /// <summary>
