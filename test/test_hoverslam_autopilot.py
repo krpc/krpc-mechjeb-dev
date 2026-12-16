@@ -20,6 +20,7 @@ class TestHoverslamAutopilot(MechJebTestCase):
                 (hoverslam, "recalculation_interval", 2.5),
                 (hoverslam, "vertical_authority", 0.75),
                 (hoverslam, "vertical_altitude", 123),
+                (hoverslam, "thrust_reserve", 0.25),
             ]
         )
 

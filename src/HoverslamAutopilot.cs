@@ -31,6 +31,7 @@ namespace KRPC.MechJeb
         static Field<object, double> recalculationInterval;
         static Field<object, double> verticalAuthority;
         static Field<object, double> verticalAltitude;
+        static Field<object, double> thrustReserve;
         static Func<object, double> ignitionTime;
         static Func<object, double> landingTime;
         static Func<object, double> timeToIgnition;
@@ -62,6 +63,7 @@ namespace KRPC.MechJeb
             recalculationInterval = Bindings.EditableDouble (simulation, "SimRecalcInterval");
             verticalAuthority = Bindings.EditableDouble (simulation, "VerticalAuthority");
             verticalAltitude = Bindings.EditableDouble (simulation, "VerticalAltitude");
+            thrustReserve = Bindings.EditableDouble (simulation, "ThrustReserve");
             ignitionTime = simulation.Getter<object, double> ("IgnitionUT");
             landingTime = simulation.Getter<object, double> ("LandingUT");
             timeToIgnition = simulation.Getter<object, double> ("IgnitionCountdown");
@@ -228,6 +230,20 @@ namespace KRPC.MechJeb
         public double VerticalAltitude {
             get { return verticalAltitude.Get (Simulation); }
             set { verticalAltitude.Set (Simulation, value); }
+        }
+
+        /// <summary>
+        /// The fraction of the thrust that the burn plans to keep in reserve, between 0
+        /// and 0.5.
+        /// </summary>
+        /// <remarks>
+        /// The reserve leaves the autopilot room to correct the burn. The burn plans at full
+        /// thrust when the engines cannot throttle down that far.
+        /// </remarks>
+        [KRPCProperty]
+        public double ThrustReserve {
+            get { return thrustReserve.Get (Simulation); }
+            set { thrustReserve.Set (Simulation, value); }
         }
 
         /// <summary>

@@ -210,6 +210,7 @@ MechJeb.HoverslamAutopilot.MapLandingPrediction
 MechJeb.HoverslamAutopilot.RecalculationInterval
 MechJeb.HoverslamAutopilot.VerticalAuthority
 MechJeb.HoverslamAutopilot.VerticalAltitude
+MechJeb.HoverslamAutopilot.ThrustReserve
 MechJeb.HoverslamAutopilot.HasPrediction
 MechJeb.HoverslamAutopilot.IgnitionTime
 MechJeb.HoverslamAutopilot.LandingTime
