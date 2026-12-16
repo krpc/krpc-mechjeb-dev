@@ -52,6 +52,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   dev-2.16.0.0-2196's braking with the hoverslam autopilot on a body without an atmosphere
 - Add `LandingGuidance.LandAtKsc`, MechJeb's "Land at KSC". `LandSomewhere` stops a landing in
   progress first, as MechJeb's "Land somewhere" does since dev-2.16.0.0-2171
+- Add `LandingGuidance.Phase` and `Detail`, the phase and status line that MechJeb
+  dev-2.16.0.0-2195 shows in Landing Guidance
 
 ## [v1.0.0]
 

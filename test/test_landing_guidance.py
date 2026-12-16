@@ -28,7 +28,10 @@ class TestLandingGuidance(MechJebTestCase):
         )
 
     def test_read_only(self):
-        self.assertEqual("Off", self.mj.landing_guidance.status)
+        landing = self.mj.landing_guidance
+        self.assertEqual("Off", landing.status)
+        self.assertEqual(self.mj.LandingPhase.none, landing.phase)
+        self.assertEqual("Off", landing.detail)
         # Inside the atmosphere
         self.assertTrue(math.isnan(self.mj.landing_guidance.entry_angle))
         # Kerbin has an atmosphere

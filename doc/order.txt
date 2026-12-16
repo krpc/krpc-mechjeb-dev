@@ -235,6 +235,8 @@ MechJeb.HoverslamState.Finished
 MechJeb.LandingGuidance
 MechJeb.LandingGuidance.Enabled
 MechJeb.LandingGuidance.Status
+MechJeb.LandingGuidance.Phase
+MechJeb.LandingGuidance.Detail
 MechJeb.LandingGuidance.DeployChutes
 MechJeb.LandingGuidance.DeployGears
 MechJeb.LandingGuidance.LandAtTarget
@@ -262,6 +264,12 @@ MechJeb.LandingGuidance.HoverslamBraking
 MechJeb.LandingGuidance.HoverslamBrakingAvailable
 MechJeb.LandingGuidance.LimiterMinThrottle
 MechJeb.LandingGuidance.MinThrottle
+MechJeb.LandingPhase
+MechJeb.LandingPhase.None
+MechJeb.LandingPhase.Deorbit
+MechJeb.LandingPhase.Coast
+MechJeb.LandingPhase.Brake
+MechJeb.LandingPhase.Descend
 MechJeb.LimitMode
 MechJeb.LimitMode.None
 MechJeb.LimitMode.TerminalVelocity

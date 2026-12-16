@@ -35,6 +35,8 @@ namespace KRPC.MechJeb
         static Action<object> stopLanding;
         static Action<object, object> landAtKsc;
         static Action<object, object> landSomewhere;
+        static Func<object, int> phase;
+        static Func<object, string> detail;
         static Action<object, global::CelestialBody, double, double> setPositionTarget;
         static Func<object, string> getPositionTargetString;
         static Func<object, Vector3d> getPositionTargetPosition;
@@ -66,6 +68,8 @@ namespace KRPC.MechJeb
             stopLanding = type.Method<Action<object>> ("StopLanding");
             landAtKsc = type.Method<Action<object, object>> ("LandAtKsc");
             landSomewhere = type.Method<Action<object, object>> ("LandSomewhere");
+            phase = type.Getter<object, int> ("Phase");
+            detail = type.Getter<object, string> ("Detail");
             var target = Bindings.Type ("MuMech.MechJebModuleTargetController");
             setPositionTarget = target.Method<Action<object, global::CelestialBody, double, double>> ("SetPositionTarget");
             getPositionTargetString = target.Method<Func<object, string>> ("GetPositionTargetString");
@@ -364,6 +368,23 @@ namespace KRPC.MechJeb
                     "There is no KSC landing site on " + FlightGlobals.ActiveVessel.mainBody.bodyName);
         }
 
+        /// <summary>
+        /// The phase of the landing.
+        /// </summary>
+        [KRPCProperty]
+        public LandingPhase Phase {
+            get { return (LandingPhase)phase (Instance); }
+        }
+
+        /// <summary>
+        /// What the landing does now, with its numbers, as MechJeb's window shows it under
+        /// <see cref="LandingPhase"/>. It is the status where there is nothing more to say.
+        /// </summary>
+        [KRPCProperty]
+        public string Detail {
+            get { return detail (Instance) ?? string.Empty; }
+        }
+
         static void CheckTarget ()
         {
             var targetController = MechJeb.TargetController;
@@ -386,5 +407,37 @@ namespace KRPC.MechJeb
         {
             stopLanding (Instance);
         }
+    }
+
+    /// <summary>
+    /// The phase of a landing. See <see cref="LandingGuidance.Phase"/>.
+    /// </summary>
+    [KRPCEnum (Service = "MechJeb")]
+    public enum LandingPhase
+    {
+        /// <summary>
+        /// The autopilot is not landing.
+        /// </summary>
+        None,
+
+        /// <summary>
+        /// The deorbit burn.
+        /// </summary>
+        Deorbit,
+
+        /// <summary>
+        /// The coast to the braking burn, with its course corrections.
+        /// </summary>
+        Coast,
+
+        /// <summary>
+        /// The braking burn.
+        /// </summary>
+        Brake,
+
+        /// <summary>
+        /// The final descent to touchdown.
+        /// </summary>
+        Descend
     }
 }
