@@ -78,8 +78,9 @@ class TestLandingGuidance(MechJebTestCase):
                 landing.land_at_target()
         finally:
             self.sc.clear_target()
-        with self.assertRaisesRegex(RuntimeError, "landed"):
-            landing.land_somewhere()
+        for land in (landing.land_somewhere, landing.land_at_ksc):
+            with self.assertRaisesRegex(RuntimeError, "landed"):
+                land()
         self.assertFalse(landing.enabled)
 
 

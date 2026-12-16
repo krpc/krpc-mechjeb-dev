@@ -239,6 +239,7 @@ MechJeb.LandingGuidance.DeployChutes
 MechJeb.LandingGuidance.DeployGears
 MechJeb.LandingGuidance.LandAtTarget
 MechJeb.LandingGuidance.LandSomewhere
+MechJeb.LandingGuidance.LandAtKsc
 MechJeb.LandingGuidance.LimitChutesStage
 MechJeb.LandingGuidance.LimitGearsStage
 MechJeb.LandingGuidance.RCSAdjustment

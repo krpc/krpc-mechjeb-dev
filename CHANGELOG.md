@@ -50,6 +50,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   descent without a hover on a body without an atmosphere. It is on by default
 - Add `LandingGuidance.HoverslamBraking` and `HoverslamBrakingAvailable`, MechJeb
   dev-2.16.0.0-2196's braking with the hoverslam autopilot on a body without an atmosphere
+- Add `LandingGuidance.LandAtKsc`, MechJeb's "Land at KSC". `LandSomewhere` stops a landing in
+  progress first, as MechJeb's "Land somewhere" does since dev-2.16.0.0-2171
 
 ## [v1.0.0]
 

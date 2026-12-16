@@ -32,8 +32,9 @@ namespace KRPC.MechJeb
         static Field<object, bool> limiterMinThrottle;
         static Field<object, double> minThrottle;
         static Action<object, object> landAtPositionTarget;
-        static Action<object, object> landUntargeted;
         static Action<object> stopLanding;
+        static Action<object, object> landAtKsc;
+        static Action<object, object> landSomewhere;
         static Action<object, global::CelestialBody, double, double> setPositionTarget;
         static Func<object, string> getPositionTargetString;
         static Func<object, Vector3d> getPositionTargetPosition;
@@ -62,8 +63,9 @@ namespace KRPC.MechJeb
             limiterMinThrottle = type.Field<object, bool> ("LimiterMinThrottle");
             minThrottle = Bindings.EditableDouble (type, "MinThrottle");
             landAtPositionTarget = type.Method<Action<object, object>> ("LandAtPositionTarget");
-            landUntargeted = type.Method<Action<object, object>> ("LandUntargeted");
             stopLanding = type.Method<Action<object>> ("StopLanding");
+            landAtKsc = type.Method<Action<object, object>> ("LandAtKsc");
+            landSomewhere = type.Method<Action<object, object>> ("LandSomewhere");
             var target = Bindings.Type ("MuMech.MechJebModuleTargetController");
             setPositionTarget = target.Method<Action<object, global::CelestialBody, double, double>> ("SetPositionTarget");
             getPositionTargetString = target.Method<Func<object, string>> ("GetPositionTargetString");
@@ -337,14 +339,29 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
-        /// Land wherever the vessel comes down. Throws an exception if the vessel is landed or
-        /// splashed down.
+        /// Land wherever the vessel comes down, in place of any landing in progress. Throws an
+        /// exception if the vessel is landed or splashed down.
         /// </summary>
         [KRPCMethod]
         public void LandSomewhere ()
         {
             CheckNotLanded ();
-            landUntargeted (Instance, this);
+            landSomewhere (Instance, this);
+        }
+
+        /// <summary>
+        /// Set the target to the launch pad of the Kerbal Space Center, on the body the vessel
+        /// is at, and land there. Throws an exception if the vessel is landed or splashed down,
+        /// or the body has no such landing site.
+        /// </summary>
+        [KRPCMethod]
+        public void LandAtKsc ()
+        {
+            CheckNotLanded ();
+            landAtKsc (Instance, this);
+            if (!ModuleEnabled)
+                throw new InvalidOperationException (
+                    "There is no KSC landing site on " + FlightGlobals.ActiveVessel.mainBody.bodyName);
         }
 
         static void CheckTarget ()
