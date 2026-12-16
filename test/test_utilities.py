@@ -14,6 +14,7 @@ class TestUtilities(MechJebTestCase):
                 (utilities.antennas, "auto_deploy", True),
                 (utilities.solar_panels, "auto_deploy", True),
                 (staging, "enabled", True),
+                (staging, "autostage", True),
                 (staging, "autostage_pre_delay", 1.5),
                 (staging, "autostage_post_delay", 1.5),
                 (staging, "autostage_limit", 2),

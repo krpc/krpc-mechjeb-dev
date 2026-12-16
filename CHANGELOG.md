@@ -62,6 +62,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   dev-2.16.0.0-2207 shows in the Ascent window
 - Add `PSGSettings.ProgressSteps`, `ProgressStepsDone` and `ProgressStepName`, the progress of
   guidance's first solve that MechJeb dev-2.16.0.0-2207 shows before liftoff
+- Add `Autostaging.Autostage`, the Autostage switch of the Utilities window, which MechJeb
+  dev-2.16.0.0-2170 moved to the staging controller
 
 ## [v1.0.0]
 

@@ -24,6 +24,7 @@ namespace KRPC.MechJeb
         static Field<object, bool> fairingMaxAerothermalFluxEnabled;
         static Field<object, bool> dropSolids;
         static Field<object, double> dropSolidsTwrPct;
+        static Field<object, bool> autostage;
         static Field<object, bool> autostagingOnce;
         static Action<object, object> autostageOnce;
 
@@ -44,12 +45,28 @@ namespace KRPC.MechJeb
             fairingMaxAerothermalFluxEnabled = type.Field<object, bool> ("FairingMaxAerothermalFluxEnabled");
             dropSolids = type.Field<object, bool> ("DropSolids");
             dropSolidsTwrPct = Bindings.EditableDouble (type, "DropSolidsTwrPct");
+            autostage = type.Field<object, bool> ("Autostage");
             autostagingOnce = type.Field<object, bool> ("AutostagingOnce");
             autostageOnce = type.Method<Action<object, object>> ("AutostageOnce");
         }
 
         internal Autostaging () : base ("MechJebModuleStagingController")
         {
+        }
+
+        /// <summary>
+        /// The Autostage switch of MechJeb's Utilities window, which MechJeb saves with the
+        /// vessel.
+        /// </summary>
+        /// <remarks>
+        /// The controller is enabled while the switch is on, or while anything else uses it,
+        /// such as the service when <c>Enabled</c> is set, or an autopilot that
+        /// autostages.
+        /// </remarks>
+        [KRPCProperty]
+        public bool Autostage {
+            get { return autostage.Get (Instance); }
+            set { autostage.Set (Instance, value); }
         }
 
         /// <summary>

@@ -164,6 +164,7 @@ MechJeb.AttitudeReference.Sun
 MechJeb.AttitudeReference.SurfaceHorizontal
 MechJeb.Autostaging
 MechJeb.Autostaging.Enabled
+MechJeb.Autostaging.Autostage
 MechJeb.Autostaging.AutostagingOnce
 MechJeb.Autostaging.AutostageOnce
 MechJeb.Autostaging.AutostageLimit
