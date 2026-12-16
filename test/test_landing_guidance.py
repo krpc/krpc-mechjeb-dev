@@ -20,6 +20,7 @@ class TestLandingGuidance(MechJebTestCase):
                 (landing, "custom_entry_periapsis", True),
                 (landing, "entry_periapsis", 25000),
                 (landing, "entry_nose_first", True),
+                (landing, "keep_descending", False),
                 (landing, "limiter_min_throttle", True),
                 (landing, "min_throttle", 0.25),
             ]
@@ -29,6 +30,8 @@ class TestLandingGuidance(MechJebTestCase):
         self.assertEqual("Off", self.mj.landing_guidance.status)
         # Inside the atmosphere
         self.assertTrue(math.isnan(self.mj.landing_guidance.entry_angle))
+        # Kerbin has an atmosphere
+        self.assertFalse(self.mj.landing_guidance.keep_descending_available)
 
     def test_entry_angle_of_attack(self):
         landing = self.mj.landing_guidance

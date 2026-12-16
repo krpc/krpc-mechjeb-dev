@@ -25,6 +25,8 @@ namespace KRPC.MechJeb
         static Field<object, bool> entryPrograde;
         static Field<object, double> entryAoA;
         static Func<object, double> entryAngle;
+        static Field<object, bool> keepDescending;
+        static Func<object, bool> keepDescendingAvailable;
         static Field<object, bool> limiterMinThrottle;
         static Field<object, double> minThrottle;
         static Action<object, object> landAtPositionTarget;
@@ -51,6 +53,8 @@ namespace KRPC.MechJeb
             entryPrograde = type.Field<object, bool> ("EntryPrograde");
             entryAoA = Bindings.EditableDouble (type, "EntryAoA");
             entryAngle = type.Method<Func<object, double>> ("EntryAngle");
+            keepDescending = type.Field<object, bool> ("KeepDescending");
+            keepDescendingAvailable = type.Getter<object, bool> ("KeepDescendingAvailable");
             limiterMinThrottle = type.Field<object, bool> ("LimiterMinThrottle");
             minThrottle = Bindings.EditableDouble (type, "MinThrottle");
             landAtPositionTarget = type.Method<Action<object, object>> ("LandAtPositionTarget");
@@ -245,6 +249,26 @@ namespace KRPC.MechJeb
         [KRPCProperty]
         public double EntryAngle {
             get { return entryAngle (Instance); }
+        }
+
+        /// <summary>
+        /// Whether to keep descending through the end of the braking burn, rather than stop to
+        /// hover above the landing site and then descend.
+        /// </summary>
+        /// <remarks>Applies on a body without an atmosphere. See <see cref="KeepDescendingAvailable"/>.</remarks>
+        [KRPCProperty]
+        public bool KeepDescending {
+            get { return keepDescending.Get (Instance); }
+            set { keepDescending.Set (Instance, value); }
+        }
+
+        /// <summary>
+        /// Whether <see cref="KeepDescending"/> applies on the body the vessel is at, which has
+        /// no atmosphere.
+        /// </summary>
+        [KRPCProperty]
+        public bool KeepDescendingAvailable {
+            get { return keepDescendingAvailable (Instance); }
         }
 
         /// <summary>

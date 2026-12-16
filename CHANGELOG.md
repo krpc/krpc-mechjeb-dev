@@ -46,6 +46,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
     controller's tuning once (2183)
 - Add `LandingGuidance.CustomEntryPeriapsis`, `EntryPeriapsis`, `EntryNoseFirst`,
   `EntryAngleOfAttack` and `EntryAngle`, the entry settings of MechJeb dev-2.16.0.0-2132
+- Add `LandingGuidance.KeepDescending` and `KeepDescendingAvailable`, MechJeb dev-2.16.0.0-2193's
+  descent without a hover on a body without an atmosphere. It is on by default
 
 ## [v1.0.0]
 

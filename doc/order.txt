@@ -255,6 +255,8 @@ MechJeb.LandingGuidance.EntryPeriapsis
 MechJeb.LandingGuidance.EntryNoseFirst
 MechJeb.LandingGuidance.EntryAngleOfAttack
 MechJeb.LandingGuidance.EntryAngle
+MechJeb.LandingGuidance.KeepDescending
+MechJeb.LandingGuidance.KeepDescendingAvailable
 MechJeb.LandingGuidance.LimiterMinThrottle
 MechJeb.LandingGuidance.MinThrottle
 MechJeb.LimitMode
