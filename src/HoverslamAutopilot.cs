@@ -9,13 +9,14 @@ namespace KRPC.MechJeb
     /// then descends vertically. The Hoverslam Info window shows it and its prediction.
     /// </summary>
     /// <remarks>
-    /// The prediction runs whenever the vessel is in flight, so it is available with the
-    /// autopilot disabled.
+    /// The prediction runs while the autopilot is enabled, or while
+    /// <see cref="ShowPrediction"/> is on.
     /// </remarks>
     [KRPCClass (Service = "MechJeb")]
     public sealed class HoverslamAutopilot : ComputerModule
     {
         const string simulationName = "MechJebModuleHoverslamSimulation";
+        const string windowName = "MechJebModuleHoverslamWindow";
 
         static Field<object, bool> enabled;
         static Func<object, string> state;
@@ -25,6 +26,7 @@ namespace KRPC.MechJeb
         static Field<object, bool> holdUpright;
         static Field<object, bool> autostage;
         static Field<object, double> pwmPulseWidth;
+        static Field<object, bool> showPrediction;
         static Field<object, bool> mapLandingPrediction;
         static Field<object, double> recalculationInterval;
         static Field<object, double> verticalAuthority;
@@ -53,6 +55,8 @@ namespace KRPC.MechJeb
             holdUpright = type.Field<object, bool> ("HoldUpright");
             autostage = type.Field<object, bool> ("Autostage");
             pwmPulseWidth = Bindings.EditableDouble (type, "PWMPulseWidth");
+            var window = Bindings.Type ("MuMech." + windowName);
+            showPrediction = window.Field<object, bool> ("ShowPrediction");
             var simulation = Bindings.Type ("MuMech." + simulationName);
             mapLandingPrediction = simulation.Field<object, bool> ("MapLandingPrediction");
             recalculationInterval = Bindings.EditableDouble (simulation, "SimRecalcInterval");
@@ -172,6 +176,20 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
+        /// Whether the prediction runs. MechJeb's Hoverslam window calls it "Show hoverslam
+        /// prediction".
+        /// </summary>
+        /// <remarks>
+        /// It reads true while anything keeps the prediction running, such as the enabled
+        /// autopilot. Turning it off leaves the prediction to those.
+        /// </remarks>
+        [KRPCProperty]
+        public bool ShowPrediction {
+            get { return showPrediction.Get (MechJeb.Module (windowName)); }
+            set { showPrediction.Set (MechJeb.Module (windowName), value); }
+        }
+
+        /// <summary>
         /// Whether to mark the predicted landing site on the map.
         /// </summary>
         [KRPCProperty]
@@ -215,6 +233,9 @@ namespace KRPC.MechJeb
         /// <summary>
         /// Whether there is a prediction of the landing.
         /// </summary>
+        /// <remarks>
+        /// Requires <see cref="ShowPrediction"/>, or the enabled autopilot.
+        /// </remarks>
         [KRPCProperty]
         public bool HasPrediction {
             get { return !double.IsNaN (ignitionTime (Simulation)); }

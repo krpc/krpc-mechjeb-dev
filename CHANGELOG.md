@@ -11,6 +11,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   pad, such as a launch tower, as in MechJeb dev-2.16.0.0-2128
 - Add `ManeuverPlanner.BurnDuration`, MechJeb's estimate of the time to burn a change in
   velocity, and of the time into the burn at which half of it is made
+- `HoverslamAutopilot`'s prediction runs only while the autopilot is enabled or the new
+  `ShowPrediction` is on, as in MechJeb dev-2.16.0.0-2166. `HasPrediction` was false otherwise
 
 ## [v1.0.0]
 

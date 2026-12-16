@@ -205,6 +205,7 @@ MechJeb.HoverslamAutopilot.Autowarp
 MechJeb.HoverslamAutopilot.HoldUpright
 MechJeb.HoverslamAutopilot.Autostage
 MechJeb.HoverslamAutopilot.PWMPulseWidth
+MechJeb.HoverslamAutopilot.ShowPrediction
 MechJeb.HoverslamAutopilot.MapLandingPrediction
 MechJeb.HoverslamAutopilot.RecalculationInterval
 MechJeb.HoverslamAutopilot.VerticalAuthority

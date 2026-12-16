@@ -15,6 +15,7 @@ class TestHoverslamAutopilot(MechJebTestCase):
                 (hoverslam, "hold_upright", True),
                 (hoverslam, "autostage", False),
                 (hoverslam, "pwm_pulse_width", 0.25),
+                (hoverslam, "show_prediction", True),
                 (hoverslam, "map_landing_prediction", False),
                 (hoverslam, "recalculation_interval", 2.5),
                 (hoverslam, "vertical_authority", 0.75),
@@ -26,6 +27,7 @@ class TestHoverslamAutopilot(MechJebTestCase):
         hoverslam = self.mj.hoverslam_autopilot
         self.assertFalse(hoverslam.enabled)
         self.assertEqual(self.mj.HoverslamState.disabled, hoverslam.state)
+        self.assertFalse(hoverslam.show_prediction)
         self.assertFalse(hoverslam.has_prediction)
         self.assertEqual("N/A", hoverslam.landing_biome)
 
@@ -46,6 +48,9 @@ class TestHoverslamLanding(MechJebTestCase):
 
     def test_landing(self):
         hoverslam = self.mj.hoverslam_autopilot
+        self.assertFalse(hoverslam.has_prediction)
+        hoverslam.show_prediction = True
+        self.addCleanup(setattr, hoverslam, "show_prediction", False)
         self.wait_until(lambda: hoverslam.has_prediction, timeout=60)
         self.assertGreater(hoverslam.time_to_ignition, 0)
         self.assertGreater(hoverslam.time_to_landing, hoverslam.time_to_ignition)
