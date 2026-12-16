@@ -59,6 +59,7 @@ namespace KRPC.MechJeb
             RoverAutopilot.Load ();
             SmartASS.Load ();
             SmartRCS.Load ();
+            StageSimulation.Load ();
             TargetController.Load ();
             ThrustLimiter.Load ();
             Translatron.Load ();
@@ -193,6 +194,18 @@ namespace KRPC.MechJeb
         [KRPCProperty]
         public static SmartRCS SmartRCS {
             get { return smartRCS; }
+        }
+
+        /// <summary>
+        /// The delta-v, burn time, thrust and mass of the vessel's stages.
+        /// </summary>
+        /// <remarks>
+        /// Waits for a simulation that starts after the call, so the result includes any change
+        /// made before it, such as staging. MechJeb starts a simulation at most every 0.1 seconds.
+        /// </remarks>
+        [KRPCProperty]
+        public static StageStats StageStats {
+            get { return StageSimulation.Read (); }
         }
 
         /// <summary>

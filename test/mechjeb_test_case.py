@@ -26,10 +26,11 @@ class MechJebTestCase(TestCase):
     """A vessel with MechJeb on the launch pad."""
 
     mods = ["MechJeb"]
+    craft = "Basic"
 
     @classmethod
     def setUpClass(cls):
-        cls.vessel = cls.launch("Basic", directory=CRAFT)
+        cls.vessel = cls.launch(cls.craft, directory=CRAFT)
         cls.conn = cls.connect()
         cls.mj = mechjeb(cls.conn)
         cls.sc = cls.conn.space_center
