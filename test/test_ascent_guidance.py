@@ -126,6 +126,10 @@ class TestAscentGuidance(MechJebTestCase):
         self.assertIsInstance(ascent.settings.current_max_angle_of_attack, float)
         self.assertFalse(psg.has_solution)
         self.assertIsInstance(psg.guidance_status, str)
+        phases = self.mj.AscentPhase
+        self.assertEqual(phases.none, ascent.phase)
+        self.assertFalse(ascent.skips(phases.orbit))
+        self.assertEqual(ascent.status, ascent.detail)
 
     def test_ascent_type(self):
         ascent = self.ascent
@@ -143,6 +147,8 @@ class TestAscentGuidance(MechJebTestCase):
         try:
             self.assertTrue(ascent.enabled)
             self.wait_until(lambda: ascent.status != status)
+            self.assertEqual(self.mj.AscentPhase.launch, ascent.phase)
+            self.assertNotEqual("", ascent.detail)
         finally:
             ascent.enabled = False
         self.assertFalse(ascent.enabled)
@@ -224,10 +230,19 @@ class TestAscentGuidancePSG(MechJebTestCase):
         ascent.enabled = True
         try:
             self.wait_until(lambda: ascent.psg_settings.has_solution, timeout=60)
+            phase = self.mj.AscentPhase
+            self.assertEqual(phase.launch, ascent.phase)
             # The autopilot waits on the pad for the first stage
             self.vessel.control.activate_next_stage()
-            # The autopilot disengages once the vessel is in orbit
-            self.wait_until(lambda: not ascent.enabled, timeout=600)
+            # The autopilot disengages once the vessel is in orbit. Note the phases it flies.
+            phases = set()
+
+            def done():
+                phases.add(ascent.phase)
+                return not ascent.enabled
+
+            self.wait_until(done, timeout=600)
+            self.assertLessEqual({phase.rise, phase.turn, phase.orbit}, phases)
             orbit = self.vessel.orbit
             self.assertAlmostEqual(80000, orbit.periapsis_altitude, delta=5000)
             self.assertAlmostEqual(80000, orbit.apoapsis_altitude, delta=10000)

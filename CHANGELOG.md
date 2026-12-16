@@ -58,6 +58,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   MechJeb dev-2.16.0.0-2197 shows in Landing Guidance
 - Add `HoverslamAutopilot.ThrustReserve`, the thrust that the hoverslam keeps in reserve since
   MechJeb dev-2.16.0.0-2196, 10 % by default
+- Add `AscentGuidance.Phase`, `Skips` and `Detail`, the phases and status line that MechJeb
+  dev-2.16.0.0-2207 shows in the Ascent window
 
 ## [v1.0.0]
 

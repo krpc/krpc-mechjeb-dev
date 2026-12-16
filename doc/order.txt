@@ -17,6 +17,9 @@ MechJeb.Utilities
 MechJeb.AscentGuidance
 MechJeb.AscentGuidance.Enabled
 MechJeb.AscentGuidance.Status
+MechJeb.AscentGuidance.Phase
+MechJeb.AscentGuidance.Skips
+MechJeb.AscentGuidance.Detail
 MechJeb.AscentGuidance.AscentType
 MechJeb.AscentGuidance.Settings
 MechJeb.AscentGuidance.PSGSettings
@@ -48,6 +51,13 @@ MechJeb.AscentLaunchMode.Normal
 MechJeb.AscentLaunchMode.TargetPlane
 MechJeb.AscentLaunchMode.TargetLan
 MechJeb.AscentLaunchMode.Lan
+MechJeb.AscentPhase
+MechJeb.AscentPhase.None
+MechJeb.AscentPhase.Launch
+MechJeb.AscentPhase.Rise
+MechJeb.AscentPhase.Turn
+MechJeb.AscentPhase.Coast
+MechJeb.AscentPhase.Orbit
 MechJeb.AscentSettings
 MechJeb.AscentSettings.ForceRoll
 MechJeb.AscentSettings.VerticalRoll
