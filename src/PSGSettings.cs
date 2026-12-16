@@ -169,8 +169,13 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
-        /// The time before staging at which the spin-up starts, in seconds.
+        /// The length of the end of a guided coast in which the vessel turns to the next burn
+        /// and spins up, in seconds.
         /// </summary>
+        /// <remarks>
+        /// The spin is held through the unguided burns after the coast, and ends at the next
+        /// guided burn. The spin-up does not start under thrust.
+        /// </remarks>
         [KRPCProperty]
         public double SpinupLeadTime {
             get { return spinupLeadTime.Get (Settings); }
@@ -198,6 +203,13 @@ namespace KRPC.MechJeb
         /// <summary>
         /// The status of guidance.
         /// </summary>
+        /// <remarks>
+        /// Before liftoff it is <c>ENABLED</c> until there is a solution, then
+        /// <c>INITIALIZED</c> while the launch is held, and <c>BURNING</c> from the ignition
+        /// on, through the vertical ascent and the pitch program. Later it is one of
+        /// <c>BURNING</c>, <c>COASTING</c>, <c>TERMINAL_STAGING</c>, <c>TERMINAL</c>,
+        /// <c>TERMINAL_RCS</c> and <c>FINISHED</c>.
+        /// </remarks>
         [KRPCProperty]
         public string GuidanceStatus {
             get { return guidanceStatus (Autopilot) ?? string.Empty; }

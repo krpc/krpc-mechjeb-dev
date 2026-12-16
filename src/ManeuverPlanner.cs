@@ -315,6 +315,10 @@ namespace KRPC.MechJeb
         /// <summary>
         /// Whether to burn with the RCS thrusters in place of the engines.
         /// </summary>
+        /// <remarks>
+        /// The circularization of the <see cref="AscentType.Classic"/> ascent and the
+        /// rendezvous autopilot turn it off before they burn.
+        /// </remarks>
         [KRPCProperty]
         public bool RCSOnly {
             get { return NodeExecutor.RCSOnly; }

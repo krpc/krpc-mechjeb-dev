@@ -17,6 +17,15 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   influence on the orbit after it, with a notice in `ErrorMessage`, as MechJeb's window does
   since dev-2.16.0.0-2188. It also checks the nodes as the window does, and an error other than
   an `OperationException` now gives MechJeb's message in an `OperationException`
+- `PSGSettings.SpinupLeadTime` is the end of a guided coast in which the vessel turns and spins
+  up, and the spin is held through the unguided burns after it, as in MechJeb dev-2.16.0.0-2206
+- `PSGSettings.GuidanceStatus` is `ENABLED`, `INITIALIZED` and then `BURNING` before liftoff,
+  and `BURNING` through the vertical ascent and pitch program, as in MechJeb dev-2.16.0.0-2189.
+  The PSG ascent holds the launch until it has a solution
+- `AscentGuidance.ArgumentOfPeriapsisFlag` needs a timed launch, which fixes the longitude of the
+  ascending node, as in MechJeb dev-2.16.0.0-2190
+- The classic ascent's circularization and the rendezvous autopilot turn
+  `ManeuverPlanner.RCSOnly` off, as in MechJeb dev-2.16.0.0-2139
 
 ## [v1.0.0]
 
