@@ -13,6 +13,10 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   velocity, and of the time into the burn at which half of it is made
 - `HoverslamAutopilot`'s prediction runs only while the autopilot is enabled or the new
   `ShowPrediction` is on, as in MechJeb dev-2.16.0.0-2166. `HasPrediction` was false otherwise
+- `Operation.MakeNodes` makes a burn that falls after the orbit's change of sphere of
+  influence on the orbit after it, with a notice in `ErrorMessage`, as MechJeb's window does
+  since dev-2.16.0.0-2188. It also checks the nodes as the window does, and an error other than
+  an `OperationException` now gives MechJeb's message in an `OperationException`
 
 ## [v1.0.0]
 

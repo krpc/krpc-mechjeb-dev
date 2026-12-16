@@ -265,6 +265,32 @@ class TestManeuverPlannerInOrbit(MechJebInOrbitTestCase):
         self.assertLess(orbit.eccentricity, 0.001)
         self.assertAlmostEqual(200000, orbit.periapsis_altitude, delta=1000)
 
+    def test_after_change_of_sphere_of_influence(self):
+        transfer = self.planner.operation_transfer
+        mun = self.sc.bodies["Mun"]
+        self.sc.target_body = mun
+        try:
+            self.wait_until(lambda: self.mj.target_controller.normal_target_exists)
+            transfer.time_selector.time_reference = self.mj.TimeReference.computed
+            transfer.capture = False
+            node = transfer.make_nodes()[0]
+        finally:
+            transfer.capture = True
+            self.sc.clear_target()
+        self.assertEqual(mun, node.orbit.next_orbit.body)
+        # A minute after the transfer orbit enters the Mun's sphere of influence. The lead
+        # time counts from the node.
+        lead_time = node.orbit.time_to_soi_change - (node.ut - self.sc.ut) + 60
+        circularize = self.planner.operation_circularize
+        circularize.time_selector.time_reference = self.mj.TimeReference.x_from_now
+        circularize.time_selector.lead_time = lead_time
+        nodes = circularize.make_nodes()
+        self.assertIn("Mun", circularize.error_message)
+        self.assertEqual(1, len(nodes))
+        self.assertAlmostEqual(node.ut + lead_time, nodes[0].ut, delta=5)
+        self.assertEqual(mun, nodes[0].orbit.body)
+        self.assertLess(nodes[0].orbit.eccentricity, 0.01)
+
 
 class TestNodeExecution(MechJebInOrbitTestCase):
     def make_node(self, lead_time):
