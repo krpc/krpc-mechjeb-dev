@@ -250,6 +250,11 @@ MechJeb.LandingGuidance.PickTargetOnMap
 MechJeb.LandingGuidance.SetTarget
 MechJeb.LandingGuidance.Autowarp
 MechJeb.LandingGuidance.JettisonBeforeEntry
+MechJeb.LandingGuidance.CustomEntryPeriapsis
+MechJeb.LandingGuidance.EntryPeriapsis
+MechJeb.LandingGuidance.EntryNoseFirst
+MechJeb.LandingGuidance.EntryAngleOfAttack
+MechJeb.LandingGuidance.EntryAngle
 MechJeb.LandingGuidance.LimiterMinThrottle
 MechJeb.LandingGuidance.MinThrottle
 MechJeb.LimitMode

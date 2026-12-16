@@ -1,3 +1,4 @@
+import math
 import unittest
 
 from mechjeb_test_case import MechJebTestCase
@@ -16,6 +17,9 @@ class TestLandingGuidance(MechJebTestCase):
                 (landing, "rcs_adjustment", False),
                 (landing, "autowarp", False),
                 (landing, "jettison_before_entry", True),
+                (landing, "custom_entry_periapsis", True),
+                (landing, "entry_periapsis", 25000),
+                (landing, "entry_nose_first", True),
                 (landing, "limiter_min_throttle", True),
                 (landing, "min_throttle", 0.25),
             ]
@@ -23,6 +27,25 @@ class TestLandingGuidance(MechJebTestCase):
 
     def test_read_only(self):
         self.assertEqual("Off", self.mj.landing_guidance.status)
+        # Inside the atmosphere
+        self.assertTrue(math.isnan(self.mj.landing_guidance.entry_angle))
+
+    def test_entry_angle_of_attack(self):
+        landing = self.mj.landing_guidance
+        nose_first = landing.entry_nose_first
+        try:
+            # One for each entry attitude
+            for value in (False, True):
+                landing.entry_nose_first = value
+                old = landing.entry_angle_of_attack
+                landing.entry_angle_of_attack = 12.5
+                self.assertAlmostEqual(12.5, landing.entry_angle_of_attack)
+                landing.entry_nose_first = not value
+                self.assertNotAlmostEqual(12.5, landing.entry_angle_of_attack)
+                landing.entry_nose_first = value
+                landing.entry_angle_of_attack = old
+        finally:
+            landing.entry_nose_first = nose_first
 
     def test_target(self):
         landing = self.mj.landing_guidance

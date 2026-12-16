@@ -20,6 +20,11 @@ namespace KRPC.MechJeb
         static Field<object, bool> rcsAdjustment;
         static Field<object, bool> autowarp;
         static Field<object, bool> jettisonBeforeEntry;
+        static Field<object, bool> customEntryPeriapsis;
+        static Field<object, double> entryPeriapsis;
+        static Field<object, bool> entryPrograde;
+        static Field<object, double> entryAoA;
+        static Func<object, double> entryAngle;
         static Field<object, bool> limiterMinThrottle;
         static Field<object, double> minThrottle;
         static Action<object, object> landAtPositionTarget;
@@ -41,6 +46,11 @@ namespace KRPC.MechJeb
             rcsAdjustment = type.Field<object, bool> ("RCSAdjustment");
             autowarp = type.Field<object, bool> ("Autowarp");
             jettisonBeforeEntry = type.Field<object, bool> ("JettisonBeforeEntry");
+            customEntryPeriapsis = type.Field<object, bool> ("CustomEntryPeriapsis");
+            entryPeriapsis = Bindings.EditableDouble (type, "EntryPeriapsis");
+            entryPrograde = type.Field<object, bool> ("EntryPrograde");
+            entryAoA = Bindings.EditableDouble (type, "EntryAoA");
+            entryAngle = type.Method<Func<object, double>> ("EntryAngle");
             limiterMinThrottle = type.Field<object, bool> ("LimiterMinThrottle");
             minThrottle = Bindings.EditableDouble (type, "MinThrottle");
             landAtPositionTarget = type.Method<Action<object, object>> ("LandAtPositionTarget");
@@ -175,6 +185,66 @@ namespace KRPC.MechJeb
         public bool JettisonBeforeEntry {
             get { return jettisonBeforeEntry.Get (Instance); }
             set { jettisonBeforeEntry.Set (Instance, value); }
+        }
+
+        /// <summary>
+        /// Whether the deorbit burn aims for <see cref="EntryPeriapsis"/>. Otherwise it aims for
+        /// a periapsis 10% of the body's radius below the surface, for a steep entry.
+        /// </summary>
+        /// <remarks>Applies to a body with an atmosphere.</remarks>
+        [KRPCProperty]
+        public bool CustomEntryPeriapsis {
+            get { return customEntryPeriapsis.Get (Instance); }
+            set { customEntryPeriapsis.Set (Instance, value); }
+        }
+
+        /// <summary>
+        /// The altitude of the periapsis that the deorbit burn aims for, in meters. A negative
+        /// value is below the surface.
+        /// </summary>
+        /// <remarks>Requires <see cref="CustomEntryPeriapsis"/>.</remarks>
+        [KRPCProperty]
+        public double EntryPeriapsis {
+            get { return entryPeriapsis.Get (Instance); }
+            set { entryPeriapsis.Set (Instance, value); }
+        }
+
+        /// <summary>
+        /// Whether to fly through the atmosphere nose first, as a spaceplane does. Otherwise the
+        /// vessel enters heat shield first, as a capsule does.
+        /// </summary>
+        [KRPCProperty]
+        public bool EntryNoseFirst {
+            get { return entryPrograde.Get (Instance); }
+            set { entryPrograde.Set (Instance, value); }
+        }
+
+        /// <summary>
+        /// The angle of attack through the atmosphere, nose up, in degrees.
+        /// </summary>
+        /// <remarks>
+        /// MechJeb keeps one for each value of <see cref="EntryNoseFirst"/>, and this is the one
+        /// for its current value. The defaults are 0 heat shield first and 40 nose first. The
+        /// landing holds it within 90 degrees.
+        /// </remarks>
+        [KRPCProperty]
+        public double EntryAngleOfAttack {
+            get { return entryAoA.Get (Instance); }
+            set { entryAoA.Set (Instance, value); }
+        }
+
+        /// <summary>
+        /// The flight path angle at the top of the atmosphere, relative to the surface, in
+        /// degrees. It is negative going down.
+        /// </summary>
+        /// <remarks>
+        /// Above the atmosphere it is the angle after a deorbit burn made now, or on the
+        /// current orbit once it reaches the atmosphere. NaN without an atmosphere, inside it,
+        /// or when the orbit misses it.
+        /// </remarks>
+        [KRPCProperty]
+        public double EntryAngle {
+            get { return entryAngle (Instance); }
         }
 
         /// <summary>

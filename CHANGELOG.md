@@ -44,6 +44,8 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   - A fairing holds back the other parts of its stage until the fairing conditions are met (2175)
   - The attitude controllers estimate lower torque (2178, 2181), and MechJeb resets the Better
     controller's tuning once (2183)
+- Add `LandingGuidance.CustomEntryPeriapsis`, `EntryPeriapsis`, `EntryNoseFirst`,
+  `EntryAngleOfAttack` and `EntryAngle`, the entry settings of MechJeb dev-2.16.0.0-2132
 
 ## [v1.0.0]
 
