@@ -624,5 +624,4 @@ MechJeb.Utilities.Antennas
 MechJeb.Utilities.SolarPanels
 MechJeb.Utilities.Staging
 MechJeb.Utilities.Thrust
-MechJeb.MJServiceException
 MechJeb.OperationException

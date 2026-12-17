@@ -62,7 +62,7 @@ namespace KRPC.MechJeb
                         return controller;
                     }
                 }
-                throw new MJServiceException ("MechJeb's Better attitude controller not found");
+                throw MechJeb.MemberMissing ("MuMech.AttitudeControllers.BetterController");
             }
         }
 

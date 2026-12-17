@@ -26,6 +26,11 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   ascending node, as in MechJeb dev-2.16.0.0-2190
 - The classic ascent's circularization and the rendezvous autopilot turn
   `ManeuverPlanner.RCSOnly` off, as in MechJeb dev-2.16.0.0-2139
+- **Breaking:** Remove `MJServiceException`, as kRPC's MechJeb service does. An invalid mode
+  now throws `ArgumentException`, an attitude reference that `AttitudeReference` lacks throws
+  `InvalidOperationException`, and a module, operation or attitude controller missing from the
+  installed MechJeb throws the same error as any other missing member. `Operation.MakeNodes`
+  lets an unexpected error from MechJeb through
 - Add `StageStats`, the delta-v, burn time, thrust and mass of each stage from MechJeb's fuel
   flow simulation, as in kRPC's MechJeb service
 - MechJeb's changes up to dev-2.16.0.0-2223 that change what the service does:
