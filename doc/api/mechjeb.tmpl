@@ -38,12 +38,16 @@ classes follow MechJeb's windows: a setting is found under the window that shows
    This is a best-effort replacement of kRPC's MechJeb service, from
    `krpc-mechjeb-dev <https://github.com/krpc/krpc-mechjeb-dev>`_. Report problems there.
 
-{% if domain.codeext == 'py' %}
+{% if domain.codeext %}
 Example
 -------
 
 The following example launches the active vessel into a 100 km orbit, inclined at 6 degrees, with
-Ascent Guidance, and waits for the ascent to finish:
+Ascent Guidance, and waits for the ascent to finish. It uses the service's stub, as
+:doc:`/clients` describes:
 
 .. literalinclude:: /scripts/api/mechjeb/MechJebExample.{{ domain.codeext }}
+{% if domain.name == 'go' %}
+   :end-before: // The value of a call, exiting on an error
+{% endif %}
 {% endif %}
