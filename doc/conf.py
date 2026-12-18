@@ -35,6 +35,8 @@ extensions = [
     "sphinx_lua_ls",
     "sphinx_csharp",
     "sphinx_java",
+    "sphinx_go",
+    "sphinx_rs",
     "sphinxcontrib.httpdomain",
 ]
 
@@ -88,5 +90,17 @@ def _qualify_spacecenter(app, env, node, contnode):
     return intersphinx.missing_reference(app, env, qualified, contnode)
 
 
+def _unpublished_label(app, env, node, contnode):
+    # The pages link to sections of the Go and Rust client guides, which kRPC's docs have
+    # from 0.9. While those docs are not published, the links are text.
+    target = node.get("reftarget", "")
+    if _krpc_docs == _krpc or node.get("reftype") != "ref":
+        return None
+    if target.startswith(("go-client-", "rust-client-")):
+        return contnode
+    return None
+
+
 def setup(app):
     app.connect("missing-reference", _qualify_spacecenter, priority=600)
+    app.connect("missing-reference", _unpublished_label, priority=900)

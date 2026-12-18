@@ -3,6 +3,8 @@ sphinx==9.1.1
 sphinx-csharp==1.0.0
 sphinx-java==1.0.0
 sphinx-lua-ls==3.12.1
+sphinx-go==0.1.0
+sphinx-rs==0.1.0
 sphinx-tabs==3.5.0
 sphinx-design==0.8.0
 pydata-sphinx-theme==0.24.0
