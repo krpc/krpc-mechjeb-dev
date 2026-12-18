@@ -9,8 +9,10 @@ namespace KRPC.MechJeb
     /// then descends vertically. The Hoverslam Info window shows it and its prediction.
     /// </summary>
     /// <remarks>
-    /// The prediction runs while the autopilot is enabled, or while
-    /// <see cref="ShowPrediction"/> is on.
+    /// The autopilot can be enabled before there is a prediction, and starts flying once there is
+    /// one. Enabling it throws an exception if the autopilot is <see cref="HoverslamState.Locked"/>.
+    /// The prediction runs while the autopilot is enabled, or while <see cref="ShowPrediction"/> is
+    /// on.
     /// </remarks>
     [KRPCClass (Service = "MechJeb")]
     public sealed class HoverslamAutopilot : ComputerModule
@@ -86,24 +88,15 @@ namespace KRPC.MechJeb
             get { return MechJeb.Module (simulationName); }
         }
 
-        /// <summary>
-        /// Whether the autopilot is enabled.
-        /// </summary>
-        /// <remarks>
-        /// The autopilot can be enabled before there is a prediction, and starts flying once
-        /// there is one. Setting it throws an exception if the autopilot is
-        /// <see cref="HoverslamState.Locked"/>.
-        /// </remarks>
-        [KRPCProperty]
-        public bool Enabled {
-            get { return enabled.Get (Instance); }
-            set {
-                var instance = Instance;
-                enabled.Set (instance, value);
-                if (value && !enabled.Get (instance))
-                    throw new InvalidOperationException (
-                        "The hoverslam autopilot is locked, as it needs a research or a tracking station upgrade");
-            }
+        // MechJeb's window enables the autopilot by its field, which refuses while the autopilot
+        // is locked, rather than through its users
+        internal override void SetEnabled (bool value)
+        {
+            var instance = Instance;
+            enabled.Set (instance, value);
+            if (value && !enabled.Get (instance))
+                throw new InvalidOperationException (
+                    "The hoverslam autopilot is locked, as it needs a research or a tracking station upgrade");
         }
 
         /// <summary>

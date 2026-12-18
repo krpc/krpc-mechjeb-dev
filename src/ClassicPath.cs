@@ -9,7 +9,7 @@ namespace KRPC.MechJeb
     /// Ascent Settings window.
     /// </summary>
     [KRPCClass (Service = "MechJeb")]
-    public sealed class ClassicPath : ComputerModule
+    public sealed class ClassicPath : ModuleWrapper
     {
         static Field<object, double> turnStartAltitude;
         static Field<object, double> turnStartVelocity;

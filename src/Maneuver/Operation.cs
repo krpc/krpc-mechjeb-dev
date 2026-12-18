@@ -38,8 +38,9 @@ namespace KRPC.MechJeb.Maneuver
     }
 
     /// <summary>
-    /// An operation of the maneuver planner.
+    /// The base class of the operations of the maneuver planner.
     /// </summary>
+    [KRPCClass (Service = "MechJeb")]
     public abstract class Operation
     {
         static Type operationException;
@@ -113,7 +114,7 @@ namespace KRPC.MechJeb.Maneuver
         /// <remarks>
         /// The nodes follow the vessel's last maneuver node, if it has one. A warning may be
         /// left in <c>ErrorMessage</c>. A burn at a time picked with
-        /// the operation's <c>TimeSelector</c> that falls after the orbit's change of sphere of
+        /// the operation's <see cref="TimedOperation.TimeSelector"/> that falls after the orbit's change of sphere of
         /// influence is made on the orbit after it, with a notice in <c>ErrorMessage</c>.
         /// </remarks>
         [KRPCMethod]
@@ -180,8 +181,9 @@ namespace KRPC.MechJeb.Maneuver
     }
 
     /// <summary>
-    /// An operation of the maneuver planner that happens at a selected time.
+    /// The base class of the operations of the maneuver planner that happen at a selected time.
     /// </summary>
+    [KRPCClass (Service = "MechJeb")]
     public abstract class TimedOperation : Operation
     {
         internal TimedOperation (string name) : base (name)

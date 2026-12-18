@@ -15,6 +15,8 @@ MechJeb.StageStats
 MechJeb.TargetController
 MechJeb.Translatron
 MechJeb.Utilities
+MechJeb.ComputerModule
+MechJeb.ComputerModule.Enabled
 MechJeb.AscentGuidance
 MechJeb.AscentGuidance.Enabled
 MechJeb.AscentGuidance.Status
@@ -333,6 +335,13 @@ MechJeb.ManeuverPlanner.OperationStationaryOrbit
 MechJeb.ManeuverPlanner.InitialWarpLeadTime
 MechJeb.ManeuverPlanner.AlignedTolerance
 MechJeb.ManeuverPlanner.WarpAlignedTolerance
+MechJeb.Operation
+MechJeb.Operation.ErrorMessage
+MechJeb.Operation.MakeNodes
+MechJeb.TimedOperation
+MechJeb.TimedOperation.ErrorMessage
+MechJeb.TimedOperation.MakeNodes
+MechJeb.TimedOperation.TimeSelector
 MechJeb.OperationAdvancedTransfer
 MechJeb.OperationAdvancedTransfer.MaxArrivalTime
 MechJeb.OperationAdvancedTransfer.IncludeCaptureBurn

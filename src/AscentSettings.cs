@@ -8,7 +8,7 @@ namespace KRPC.MechJeb
     /// The Ascent Settings window, which holds the settings shared by the ascent types.
     /// </summary>
     [KRPCClass (Service = "MechJeb")]
-    public sealed class AscentSettings : ComputerModule
+    public sealed class AscentSettings : ModuleWrapper
     {
         static Field<object, bool> forceRoll;
         static Field<object, double> verticalRoll;

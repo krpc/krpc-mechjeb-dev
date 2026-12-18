@@ -4,6 +4,9 @@ The changes kRPC's service made before then are in kRPC's own changelog.
 ## [Unreleased]
 
 - **Breaking:** Build against kRPC 0.9.0, which the service now needs
+- Add the base class `ComputerModule` for the modules a client can enable and disable, and the
+  base classes `Operation` and `TimedOperation` for the maneuver planner's operations, as in
+  kRPC's MechJeb service. `HoverslamAutopilot` derives from `ComputerModule` too
 - `OperationTransfer` with `Capture` off meets the target again, as MechJeb dev-2.16.0.0-2123
   fixes. `MatchOrbit` and `LagTime` are ignored without `Capture`
 - Autostaging keeps a drop tank with a built-in separation motor until the tank is empty, as in

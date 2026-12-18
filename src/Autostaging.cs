@@ -8,7 +8,7 @@ namespace KRPC.MechJeb
     /// The autostaging settings, which the Utilities and Ascent Settings windows show.
     /// </summary>
     [KRPCClass (Service = "MechJeb")]
-    public sealed class Autostaging : KRPCComputerModule
+    public sealed class Autostaging : ComputerModule
     {
         static Field<object, double> autostagePreDelay;
         static Field<object, double> autostagePostDelay;
@@ -60,7 +60,7 @@ namespace KRPC.MechJeb
         /// </summary>
         /// <remarks>
         /// The controller is enabled while the switch is on, or while anything else uses it,
-        /// such as the service when <c>Enabled</c> is set, or an autopilot that
+        /// such as the service when <see cref="ComputerModule.Enabled"/> is set, or an autopilot that
         /// autostages.
         /// </remarks>
         [KRPCProperty]
