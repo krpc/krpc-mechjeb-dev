@@ -3,7 +3,8 @@
 build/deps/<name>.zip is the archive, checked against its sha256, and build/deps/<name>/ its
 contents. An archive already there with the right digest is not downloaded again. A pin with
 an upstream URL falls back to it while its own URL is missing, as the mirror of a new MechJeb
-build exists only once its release is published.
+build exists only once its release is published. A pin with no URL is an unreleased kRPC, whose
+archive scripts/krpc_dev.py builds.
 """
 
 import hashlib
@@ -57,7 +58,14 @@ def download(pin, path):
 
 def fetch(name, pin):
     archive = os.path.join(DEPS, name + ".zip")
-    if not os.path.exists(archive) or sha256(archive) != pin["sha256"]:
+    present = os.path.exists(archive) and sha256(archive) == pin["sha256"]
+    if not present and not pin["url"]:
+        # An unreleased version, which krpc_dev.py builds
+        sys.exit(
+            "build/deps/%s.zip is missing or differs from pins.toml: run scripts/krpc_dev.py"
+            % name
+        )
+    if not present:
         partial = archive + ".part"
         url = download(pin, partial)
         digest = sha256(partial)

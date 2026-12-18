@@ -1,8 +1,8 @@
 using System;
 using KRPC.MechJeb.Maneuver;
+using KRPC.Mods;
 using KRPC.Service;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -14,7 +14,7 @@ namespace KRPC.MechJeb
     /// vessel changes.
     /// </remarks>
     [KRPCService (Id = ServiceInfo.Id, GameScene = GameScene.Flight)]
-    [RequiresMod (typeof (Bindings))]
+    [KRPCRequiresMod (typeof (Bindings))]
     public static class MechJeb
     {
         static Func<global::Vessel, object> getMasterMechJeb;
@@ -63,7 +63,7 @@ namespace KRPC.MechJeb
             TargetController.Load ();
             ThrustLimiter.Load ();
             Translatron.Load ();
-            Operation.Load ();
+            Maneuver.Operation.Load ();
             TimeSelector.Load ();
         }
 
@@ -106,8 +106,7 @@ namespace KRPC.MechJeb
         /// </summary>
         internal static ModMemberMissingException MemberMissing (string name)
         {
-            var mod = ServiceInfo.Mods.MechJeb.Name;
-            return new ModMemberMissingException (mod, name, mod + ": " + name + " is not available in the installed version");
+            return new ModMemberMissingException (ServiceInfo.Mods.MechJeb.Name, name);
         }
 
         /// <summary>
@@ -214,7 +213,7 @@ namespace KRPC.MechJeb
         /// made before it, such as staging. MechJeb starts a simulation at most every 0.1 seconds.
         /// </remarks>
         [KRPCProperty]
-        public static StageStats StageStats {
+        public static Operation<StageStats> StageStats {
             get { return StageSimulation.Read (); }
         }
 

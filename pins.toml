@@ -1,12 +1,14 @@
 # The releases this version of the service is built and tested with. scripts/fetch.py
 # downloads each one into build/deps.
 
-# The kRPC release the service builds against and replaces the MechJeb service of
+# The kRPC version the service builds against and replaces the MechJeb service of. kRPC 0.9.0
+# is not released, so the URL is empty: scripts/krpc_dev.py builds kRPC at the commit, from a
+# checkout, and fetch.py takes the archive it leaves in build/deps.
 [krpc]
-version = "0.8.0"
-commit = "2784aa03e4caba11ad152018e939c7e77f7c4518"
-url = "https://github.com/krpc/krpc/releases/download/v0.8.0/krpc-0.8.0.zip"
-sha256 = "eb0ad5ce0d2007d0060f4812c633596d7d6e28205dcdd0892253f43b37ef55f1"
+version = "0.9.0"
+commit = "0a182b4f8a0dc1fe9e5a6ffea47bc869ab901c89"
+url = ""
+sha256 = "020d243186e8825ec26351c55f9068247f4796c992681546334137d20d114839"
 
 # KSP 1.12.5 stub assemblies to compile against
 [ksp]

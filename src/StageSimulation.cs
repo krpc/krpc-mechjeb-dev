@@ -2,8 +2,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using KRPC.Mods;
 using KRPC.Service;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -73,27 +73,23 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
-        /// The result of a run that starts after the call. Yields to the next update until
-        /// there is one.
+        /// The result of a run that starts after the call.
         /// </summary>
-        internal static StageStats Read ()
+        internal static Operation<StageStats> Read ()
         {
-            return Read (VesselState.Time, 0);
+            return Operation.Of<StageStats> (ReadSteps ());
         }
 
-        static StageStats Read (double calledAt, int ticks)
+        static IEnumerable<Step> ReadSteps ()
         {
-            if (!IsCurrent (calledAt)) {
-                if (ticks >= WaitTicks)
-                    throw new KRPC.Service.KRPC.TimeoutException ("MechJeb did not simulate the vessel");
-                throw new YieldException<Func<StageStats>> (() => Read (calledAt, ticks + 1));
-            }
+            var calledAt = VesselState.Time;
+            yield return Step.Until (() => IsCurrent (calledAt), WaitTicks, "MechJeb did not simulate the vessel");
             var module = Module;
-            return new StageStats {
+            yield return Step.Return (new StageStats {
                 UT = vacuumTime (module),
                 Vacuum = Segments (vacuumStats (module)),
                 Atmosphere = Segments (atmosphereStats (module))
-            };
+            });
         }
 
         /// <summary>

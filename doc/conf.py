@@ -38,8 +38,10 @@ extensions = [
     "sphinxcontrib.httpdomain",
 ]
 
-# The SpaceCenter types the service uses are documented on kRPC's site
-intersphinx_mapping = {"krpc": ("https://krpc.github.io/krpc/%s/" % _krpc, None)}
+# The SpaceCenter types the service uses are documented on kRPC's site. An unreleased kRPC, pinned
+# with no URL, has no docs there yet, so the pages link to those of the last release.
+_krpc_docs = _krpc if _pins["krpc"]["url"] else "0.8.0"
+intersphinx_mapping = {"krpc": ("https://krpc.github.io/krpc/%s/" % _krpc_docs, None)}
 
 rst_epilog = """
 .. |MechJeb tested| replace:: Tested with MechJeb %s and kRPC %s.

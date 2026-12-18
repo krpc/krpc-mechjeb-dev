@@ -1,3 +1,4 @@
-# kRPC's tools and Python client, at the kRPC release in pins.toml
-krpc==0.8.0
-krpctools==0.8.0
+# kRPC's tools and Python client, at the kRPC version in pins.toml. While that version is not
+# released, scripts/krpc_dev.py builds and installs them from a kRPC checkout instead.
+krpc==0.9.0
+krpctools[parallel]==0.9.0

@@ -55,6 +55,10 @@ PORTING.md.
 
 ## Release
 
+A release needs a released kRPC. While `pins.toml` pins an unreleased one, built by
+`scripts/krpc_dev.py`, pin kRPC's release first: its version, the tag's commit, the archive's URL
+and its sha256.
+
 Set the version, in a commit `Release vX.Y.Z` at the end of the branch:
 
 ```

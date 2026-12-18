@@ -197,6 +197,8 @@ def diff(args):
 
 def release(args):
     version = args.version
+    if not fetch.pins()["krpc"]["url"]:
+        sys.exit("pins.toml pins an unreleased kRPC: pin its release first")
     with open(build_service.PROJECT) as f:
         project = f.read()
     with open(build_service.PROJECT, "w") as f:
