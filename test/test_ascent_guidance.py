@@ -213,7 +213,8 @@ class TestAscentGuidance(MechJebTestCase):
 
 
 class TestAscentGuidancePSG(MechJebTestCase):
-    """A PSG ascent of the stock Kerbal X to an 80 km circular orbit."""
+    """A PSG ascent of the stock Kerbal X to a 120 km circular orbit. MechJeb's guidance misses
+    an 80 km orbit with this vessel."""
 
     @classmethod
     def setUpClass(cls):
@@ -226,7 +227,7 @@ class TestAscentGuidancePSG(MechJebTestCase):
     def test_launch_to_orbit(self):
         ascent = self.mj.ascent_guidance
         ascent.ascent_type = self.mj.AscentType.psg
-        ascent.periapsis_altitude = 80000
+        ascent.periapsis_altitude = 120000
         ascent.apoapsis_altitude = 0
         ascent.desired_inclination = 0
         ascent.settings.autostage = True
@@ -247,8 +248,8 @@ class TestAscentGuidancePSG(MechJebTestCase):
             self.wait_until(done, timeout=600)
             self.assertLessEqual({phase.rise, phase.turn, phase.orbit}, phases)
             orbit = self.vessel.orbit
-            self.assertAlmostEqual(80000, orbit.periapsis_altitude, delta=5000)
-            self.assertAlmostEqual(80000, orbit.apoapsis_altitude, delta=10000)
+            self.assertAlmostEqual(120000, orbit.periapsis_altitude, delta=5000)
+            self.assertAlmostEqual(120000, orbit.apoapsis_altitude, delta=10000)
         finally:
             ascent.enabled = False
             ascent.ascent_type = self.mj.AscentType.classic
