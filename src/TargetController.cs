@@ -1,7 +1,7 @@
 using System;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
 using KRPC.SpaceCenter.ExtensionMethods;
-using KRPC.Utils;
 using Tuple3 = System.Tuple<double, double, double>;
 
 namespace KRPC.MechJeb
@@ -14,7 +14,7 @@ namespace KRPC.MechJeb
     /// physics.
     /// </remarks>
     [KRPCClass (Service = "MechJeb")]
-    public sealed class TargetController : ComputerModule
+    public sealed class TargetController : ModuleWrapper
     {
         static Action<object, string> setDirectionTarget;
         static Action<object, Vector3d> updateDirectionTarget;

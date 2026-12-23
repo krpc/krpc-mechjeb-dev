@@ -1,6 +1,6 @@
 using System;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -66,7 +66,7 @@ namespace KRPC.MechJeb
             }
             set {
                 if (value == TranslatronMode.KeepRelative || value == TranslatronMode.Direct)
-                    throw new MJServiceException ("Cannot set TranslatronMode to internal values");
+                    throw new ArgumentException ("Cannot set TranslatronMode to internal values");
                 setMode (Instance, (int)value);
             }
         }

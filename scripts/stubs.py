@@ -29,6 +29,10 @@ CLIENTS = {
     ),
     "java": ("java/krpc/client/services/MechJeb.java", None),
     "js": ("js/mechjeb.ts", None),
+    # A package and a module of the program's own, as the client's are part of its module and
+    # crate
+    "go": ("go/mechjeb/mechjeb.go", None),
+    "rust": ("rust/mech_jeb.rs", None),
 }
 
 

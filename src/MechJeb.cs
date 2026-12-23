@@ -1,8 +1,8 @@
 using System;
 using KRPC.MechJeb.Maneuver;
+using KRPC.Mods;
 using KRPC.Service;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -14,7 +14,7 @@ namespace KRPC.MechJeb
     /// vessel changes.
     /// </remarks>
     [KRPCService (Id = ServiceInfo.Id, GameScene = GameScene.Flight)]
-    [RequiresMod (typeof (Bindings))]
+    [KRPCRequiresMod (typeof (Bindings))]
     public static class MechJeb
     {
         static Func<global::Vessel, object> getMasterMechJeb;
@@ -40,7 +40,7 @@ namespace KRPC.MechJeb
             var extensions = Bindings.Type ("MuMech.VesselExtensions");
             getMasterMechJeb = extensions.Method<Func<global::Vessel, object>> ("GetMasterMechJeb");
             getComputerModule = core.Method<Func<object, string, object>> ("GetComputerModule");
-            ComputerModule.Load ();
+            ModuleWrapper.Load ();
             AutopilotModule.Load ();
             VesselState.Load (core);
             AscentGuidance.Load ();
@@ -59,10 +59,11 @@ namespace KRPC.MechJeb
             RoverAutopilot.Load ();
             SmartASS.Load ();
             SmartRCS.Load ();
+            StageSimulation.Load ();
             TargetController.Load ();
             ThrustLimiter.Load ();
             Translatron.Load ();
-            Operation.Load ();
+            Maneuver.Operation.Load ();
             TimeSelector.Load ();
         }
 
@@ -95,8 +96,17 @@ namespace KRPC.MechJeb
         {
             var module = getComputerModule (Core, name);
             if (module == null)
-                throw new MJServiceException ("MechJeb module " + name + " not found");
+                throw MemberMissing (name);
             return module;
+        }
+
+        /// <summary>
+        /// The exception for a module or operation of the given type name that the installed
+        /// MechJeb lacks.
+        /// </summary>
+        internal static ModMemberMissingException MemberMissing (string name)
+        {
+            return new ModMemberMissingException (ServiceInfo.Mods.MechJeb.Name, name);
         }
 
         /// <summary>
@@ -196,6 +206,18 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
+        /// The delta-v, burn time, thrust and mass of the vessel's stages.
+        /// </summary>
+        /// <remarks>
+        /// Waits for a simulation that starts after the call, so the result includes any change
+        /// made before it, such as staging. MechJeb starts a simulation at most every 0.1 seconds.
+        /// </remarks>
+        [KRPCProperty]
+        public static Operation<StageStats> StageStats {
+            get { return StageSimulation.Read (); }
+        }
+
+        /// <summary>
         /// The target controller, which holds MechJeb's target.
         /// </summary>
         [KRPCProperty]
@@ -217,34 +239,6 @@ namespace KRPC.MechJeb
         [KRPCProperty]
         public static Utilities Utilities {
             get { return utilities; }
-        }
-    }
-
-    /// <summary>
-    /// A general error in the service.
-    /// </summary>
-    [KRPCException (Service = "MechJeb")]
-    public sealed class MJServiceException : Exception
-    {
-        /// <summary>
-        /// Create the exception.
-        /// </summary>
-        public MJServiceException ()
-        {
-        }
-
-        /// <summary>
-        /// Create the exception with a message.
-        /// </summary>
-        public MJServiceException (string message) : base (message)
-        {
-        }
-
-        /// <summary>
-        /// Create the exception with a message and an inner exception.
-        /// </summary>
-        public MJServiceException (string message, Exception innerException) : base (message, innerException)
-        {
         }
     }
 }

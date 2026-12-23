@@ -6,10 +6,22 @@ from mechjeb_test_case import (
     CRAFT,
     MechJebInOrbitTestCase,
     MechJebTestCase,
+    mechjeb,
 )
 
 
+def reset_capture(mj):
+    """Set OperationTransfer.Capture to MechJeb's default. It is a global setting, which the
+    Minmus tutorial turns off."""
+    mj.maneuver_planner.operation_transfer.capture = True
+
+
 class TestManeuverPlanner(MechJebTestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        reset_capture(cls.mj)
+
     def test_settings(self):
         planner = self.mj.maneuver_planner
         self.assert_settings(
@@ -253,6 +265,32 @@ class TestManeuverPlannerInOrbit(MechJebInOrbitTestCase):
         self.assertLess(orbit.eccentricity, 0.001)
         self.assertAlmostEqual(200000, orbit.periapsis_altitude, delta=1000)
 
+    def test_after_change_of_sphere_of_influence(self):
+        transfer = self.planner.operation_transfer
+        mun = self.sc.bodies["Mun"]
+        self.sc.target_body = mun
+        try:
+            self.wait_until(lambda: self.mj.target_controller.normal_target_exists)
+            transfer.time_selector.time_reference = self.mj.TimeReference.computed
+            transfer.capture = False
+            node = transfer.make_nodes()[0]
+        finally:
+            transfer.capture = True
+            self.sc.clear_target()
+        self.assertEqual(mun, node.orbit.next_orbit.body)
+        # A minute after the transfer orbit enters the Mun's sphere of influence. The lead
+        # time counts from the node.
+        lead_time = node.orbit.time_to_soi_change - (node.ut - self.sc.ut) + 60
+        circularize = self.planner.operation_circularize
+        circularize.time_selector.time_reference = self.mj.TimeReference.x_from_now
+        circularize.time_selector.lead_time = lead_time
+        nodes = circularize.make_nodes()
+        self.assertIn("Mun", circularize.error_message)
+        self.assertEqual(1, len(nodes))
+        self.assertAlmostEqual(node.ut + lead_time, nodes[0].ut, delta=5)
+        self.assertEqual(mun, nodes[0].orbit.body)
+        self.assertLess(nodes[0].orbit.eccentricity, 0.01)
+
 
 class TestNodeExecution(MechJebInOrbitTestCase):
     def make_node(self, lead_time):
@@ -284,6 +322,26 @@ class TestNodeExecution(MechJebInOrbitTestCase):
         finally:
             planner.autowarp = True
 
+    def test_burn_duration(self):
+        delta_v = 100
+        # The rocket equation, for the current stage at full thrust
+        exhaust_velocity = self.vessel.vacuum_specific_impulse * 9.80665
+        mass = self.vessel.mass
+        burned = mass * (1 - math.exp(-delta_v / exhaust_velocity))
+        expected = burned * exhaust_velocity / self.vessel.available_thrust
+        duration, half_burn_time = self.planner.burn_duration(delta_v)
+        self.assertAlmostEqual(expected, duration, delta=0.05 * expected)
+        # MechJeb takes each stage's average acceleration, so a burn within one stage is
+        # half done at half its duration
+        self.assertAlmostEqual(duration / 2, half_burn_time, places=6)
+        self.assertEqual((0, 0), self.planner.burn_duration(0))
+
+    def test_burn_duration_invalid(self):
+        for delta_v in (-1, math.inf, math.nan):
+            with self.subTest(delta_v=delta_v):
+                with self.assertRaisesRegex(ValueError, "finite and not negative"):
+                    self.planner.burn_duration(delta_v)
+
     def test_without_node(self):
         planner = self.planner
         for execute in (planner.execute_next_node, planner.execute_all_nodes):
@@ -306,9 +364,10 @@ class TestManeuverPlannerTransferToVessel(MechJebTestCase):
         )
         cls.set_circular_orbit("Kerbin", 100000)
         cls.conn = cls.connect()
-        cls.mj = cls.conn.mech_jeb
+        cls.mj = mechjeb(cls.conn)
         cls.sc = cls.conn.space_center
         cls.wait_until(lambda: cls.mj.ready)
+        reset_capture(cls.mj)
         cls.vessel.control.activate_next_stage()
         cls.planner = cls.mj.maneuver_planner
         cls.target = next(v for v in cls.sc.vessels if v != cls.vessel)

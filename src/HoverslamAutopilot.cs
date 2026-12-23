@@ -1,6 +1,6 @@
 using System;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -9,13 +9,16 @@ namespace KRPC.MechJeb
     /// then descends vertically. The Hoverslam Info window shows it and its prediction.
     /// </summary>
     /// <remarks>
-    /// The prediction runs whenever the vessel is in flight, so it is available with the
-    /// autopilot disabled.
+    /// The autopilot can be enabled before there is a prediction, and starts flying once there is
+    /// one. Enabling it throws an exception if the autopilot is <see cref="HoverslamState.Locked"/>.
+    /// The prediction runs while the autopilot is enabled, or while <see cref="ShowPrediction"/> is
+    /// on.
     /// </remarks>
     [KRPCClass (Service = "MechJeb")]
     public sealed class HoverslamAutopilot : ComputerModule
     {
         const string simulationName = "MechJebModuleHoverslamSimulation";
+        const string windowName = "MechJebModuleHoverslamWindow";
 
         static Field<object, bool> enabled;
         static Func<object, string> state;
@@ -25,10 +28,12 @@ namespace KRPC.MechJeb
         static Field<object, bool> holdUpright;
         static Field<object, bool> autostage;
         static Field<object, double> pwmPulseWidth;
+        static Field<object, bool> showPrediction;
         static Field<object, bool> mapLandingPrediction;
         static Field<object, double> recalculationInterval;
         static Field<object, double> verticalAuthority;
         static Field<object, double> verticalAltitude;
+        static Field<object, double> thrustReserve;
         static Func<object, double> ignitionTime;
         static Func<object, double> landingTime;
         static Func<object, double> timeToIgnition;
@@ -53,11 +58,14 @@ namespace KRPC.MechJeb
             holdUpright = type.Field<object, bool> ("HoldUpright");
             autostage = type.Field<object, bool> ("Autostage");
             pwmPulseWidth = Bindings.EditableDouble (type, "PWMPulseWidth");
+            var window = Bindings.Type ("MuMech." + windowName);
+            showPrediction = window.Field<object, bool> ("ShowPrediction");
             var simulation = Bindings.Type ("MuMech." + simulationName);
             mapLandingPrediction = simulation.Field<object, bool> ("MapLandingPrediction");
             recalculationInterval = Bindings.EditableDouble (simulation, "SimRecalcInterval");
             verticalAuthority = Bindings.EditableDouble (simulation, "VerticalAuthority");
             verticalAltitude = Bindings.EditableDouble (simulation, "VerticalAltitude");
+            thrustReserve = Bindings.EditableDouble (simulation, "ThrustReserve");
             ignitionTime = simulation.Getter<object, double> ("IgnitionUT");
             landingTime = simulation.Getter<object, double> ("LandingUT");
             timeToIgnition = simulation.Getter<object, double> ("IgnitionCountdown");
@@ -80,24 +88,15 @@ namespace KRPC.MechJeb
             get { return MechJeb.Module (simulationName); }
         }
 
-        /// <summary>
-        /// Whether the autopilot is enabled.
-        /// </summary>
-        /// <remarks>
-        /// The autopilot can be enabled before there is a prediction, and starts flying once
-        /// there is one. Setting it throws an exception if the autopilot is
-        /// <see cref="HoverslamState.Locked"/>.
-        /// </remarks>
-        [KRPCProperty]
-        public bool Enabled {
-            get { return enabled.Get (Instance); }
-            set {
-                var instance = Instance;
-                enabled.Set (instance, value);
-                if (value && !enabled.Get (instance))
-                    throw new InvalidOperationException (
-                        "The hoverslam autopilot is locked, as it needs a research or a tracking station upgrade");
-            }
+        // MechJeb's window enables the autopilot by its field, which refuses while the autopilot
+        // is locked, rather than through its users
+        internal override void SetEnabled (bool value)
+        {
+            var instance = Instance;
+            enabled.Set (instance, value);
+            if (value && !enabled.Get (instance))
+                throw new InvalidOperationException (
+                    "The hoverslam autopilot is locked, as it needs a research or a tracking station upgrade");
         }
 
         /// <summary>
@@ -172,6 +171,20 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
+        /// Whether the prediction runs. MechJeb's Hoverslam window calls it "Show hoverslam
+        /// prediction".
+        /// </summary>
+        /// <remarks>
+        /// It reads true while anything keeps the prediction running, such as the enabled
+        /// autopilot. Turning it off leaves the prediction to those.
+        /// </remarks>
+        [KRPCProperty]
+        public bool ShowPrediction {
+            get { return showPrediction.Get (MechJeb.Module (windowName)); }
+            set { showPrediction.Set (MechJeb.Module (windowName), value); }
+        }
+
+        /// <summary>
         /// Whether to mark the predicted landing site on the map.
         /// </summary>
         [KRPCProperty]
@@ -213,8 +226,25 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
+        /// The fraction of the thrust that the burn plans to keep in reserve, between 0
+        /// and 0.5.
+        /// </summary>
+        /// <remarks>
+        /// The reserve leaves the autopilot room to correct the burn. The burn plans at full
+        /// thrust when the engines cannot throttle down that far.
+        /// </remarks>
+        [KRPCProperty]
+        public double ThrustReserve {
+            get { return thrustReserve.Get (Simulation); }
+            set { thrustReserve.Set (Simulation, value); }
+        }
+
+        /// <summary>
         /// Whether there is a prediction of the landing.
         /// </summary>
+        /// <remarks>
+        /// Requires <see cref="ShowPrediction"/>, or the enabled autopilot.
+        /// </remarks>
         [KRPCProperty]
         public bool HasPrediction {
             get { return !double.IsNaN (ignitionTime (Simulation)); }

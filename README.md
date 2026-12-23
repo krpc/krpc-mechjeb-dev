@@ -32,6 +32,17 @@ python -m venv .venv
 `scripts/fetch.py` downloads the releases in `pins.toml` into `build/deps`, and
 `scripts/build_service.py` builds the service against them.
 
+While the kRPC version in `pins.toml` is not released, its pin has no URL, and
+`requirements.txt` names packages that are not on PyPI. Build kRPC from a checkout of
+[krpc/krpc](https://github.com/krpc/krpc), with Bazel, in place of the `pip install`:
+
+```
+.venv/bin/python scripts/krpc_dev.py ../krpc
+```
+
+It puts kRPC's archive in `build/deps`, installs kRPC's Python packages, and pins the checkout's
+commit.
+
 `scripts/stubs.py` generates the client stubs into `build/stubs`, and an archive of each for the
 release. `scripts/mirror.py` puts the pinned MechJeb build and its source into `build/`, for
 the release to carry, as MechJeb deletes old dev builds. `scripts/docs.py` builds the docs into `build/doc/html`, with the tools in

@@ -1,8 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -11,7 +11,7 @@ namespace KRPC.MechJeb
     /// waypoints.
     /// </summary>
     [KRPCClass (Service = "MechJeb")]
-    public sealed class RoverAutopilot : ComputerModule
+    public sealed class RoverAutopilot : ModuleWrapper
     {
         // The radius at which a waypoint on a vessel counts as reached, as in MechJeb's window
         const float vesselWaypointRadius = 25f;

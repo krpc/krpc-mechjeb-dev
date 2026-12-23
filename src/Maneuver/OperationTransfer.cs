@@ -1,6 +1,6 @@
 using System;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb.Maneuver
 {
@@ -68,7 +68,7 @@ namespace KRPC.MechJeb.Maneuver
         /// Whether to reach the target's orbit, ahead of or behind the target, rather than
         /// meet the target.
         /// </summary>
-        /// <remarks>Requires <see cref="Capture"/>.</remarks>
+        /// <remarks>Ignored without <see cref="Capture"/>.</remarks>
         [KRPCProperty]
         public bool MatchOrbit {
             get { return matchOrbit.Get (Instance); }
@@ -78,7 +78,9 @@ namespace KRPC.MechJeb.Maneuver
         /// <summary>
         /// The time by which the vessel arrives behind the target, in seconds.
         /// </summary>
-        /// <remarks>Ignored with <see cref="MatchOrbit"/>.</remarks>
+        /// <remarks>
+        /// Ignored with <see cref="MatchOrbit"/>, or without <see cref="Capture"/>.
+        /// </remarks>
         [KRPCProperty]
         public double LagTime {
             get { return lagTime.Get (Instance); }

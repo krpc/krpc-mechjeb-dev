@@ -2,18 +2,18 @@
 .. highlight:: {{ domain.highlight }}
 {{ domain.currentmodule('MechJeb') }}
 
-Migration from kRPC 0.8.0
+Migration from kRPC 0.9.0
 =========================
 
-This service replaces kRPC 0.8.0's MechJeb service, which supports MechJeb 2.15. MechJeb 2.16
+This service replaces kRPC 0.9.0's MechJeb service, which supports MechJeb 2.15. MechJeb 2.16
 replaces the PVG ascent with PSG and removes the aircraft autopilot, so some members moved,
-were renamed or were removed. kRPC 0.8.0's names are given as in C#.
+were renamed or were removed. kRPC 0.9.0's names are given as in C#.
 
 .. list-table::
    :header-rows: 1
    :widths: 35 35 30
 
-   * - kRPC 0.8.0
+   * - kRPC 0.9.0
      - This service
      - Note
    * - ``AscentType.PVG``
@@ -21,7 +21,8 @@ were renamed or were removed. kRPC 0.8.0's names are given as in C#.
      -
    * - ``AscentGuidance.PVGSettings``
      - {{ see('M:MechJeb.AscentGuidance.PSGSettings') }}
-     - The PVG stage settings have no replacement, as PSG plans the stages itself
+     - The PVG stage settings and ``PitchRate`` have no replacement, as PSG plans the stages
+       and the pitchover itself
    * - ``AscentGuidance.DesiredApoapsis``
      - {{ see('M:MechJeb.AscentGuidance.ApoapsisAltitude') }}
      - With {{ see('M:MechJeb.AscentGuidance.PeriapsisAltitude') }}, in place of
@@ -79,7 +80,7 @@ were renamed or were removed. kRPC 0.8.0's names are given as in C#.
      - The inverse
    * - ``OperationAdvancedTransfer``
      - {{ see('M:MechJeb.OperationAdvancedTransfer.Mode') }}
-     - Defaults to the porkchop mode. Set it to limited time for the search of kRPC 0.8.0
+     - Defaults to the porkchop mode. Set it to limited time for the search of kRPC 0.9.0
 
 Members not listed keep their names and classes. {{ see('M:MechJeb.SmartRCS.RCSThrottle') }}
 and {{ see('M:MechJeb.ThrustLimiter.LimiterMinThrottle') }} default to false in MechJeb 2.16.

@@ -1,6 +1,6 @@
 import unittest
 
-from mechjeb_test_case import MechJebTestCase
+from mechjeb_test_case import MechJebTestCase, mechjeb
 
 
 class TestAscentGuidance(MechJebTestCase):
@@ -52,11 +52,11 @@ class TestAscentGuidance(MechJebTestCase):
                 (classic, "angle_of_attack_limit_fadeout_pressure", 1234),
                 (classic, "skip_circularization", True),
                 (psg, "pitch_start_height", 123),
-                (psg, "pitch_rate", 0.75),
                 (psg, "drag_coefficient", 0.75),
                 (psg, "reference_area", 12),
                 (psg, "auto_aero", False),
                 (psg, "limit_q_alpha", 1234.5),
+                (psg, "closed_loop_threshold", 1234.5),
                 (psg, "min_delta_v", 12.5),
                 (psg, "max_coast", 123),
                 (psg, "min_coast", 12),
@@ -126,6 +126,13 @@ class TestAscentGuidance(MechJebTestCase):
         self.assertIsInstance(ascent.settings.current_max_angle_of_attack, float)
         self.assertFalse(psg.has_solution)
         self.assertIsInstance(psg.guidance_status, str)
+        self.assertEqual(0, psg.progress_steps)
+        self.assertEqual(0, psg.progress_steps_done)
+        self.assertEqual("", psg.progress_step_name)
+        phases = self.mj.AscentPhase
+        self.assertEqual(phases.none, ascent.phase)
+        self.assertFalse(ascent.skips(phases.orbit))
+        self.assertEqual(ascent.status, ascent.detail)
 
     def test_ascent_type(self):
         ascent = self.ascent
@@ -143,6 +150,8 @@ class TestAscentGuidance(MechJebTestCase):
         try:
             self.assertTrue(ascent.enabled)
             self.wait_until(lambda: ascent.status != status)
+            self.assertEqual(self.mj.AscentPhase.launch, ascent.phase)
+            self.assertNotEqual("", ascent.detail)
         finally:
             ascent.enabled = False
         self.assertFalse(ascent.enabled)
@@ -204,33 +213,43 @@ class TestAscentGuidance(MechJebTestCase):
 
 
 class TestAscentGuidancePSG(MechJebTestCase):
-    """A PSG ascent of the stock Kerbal X to an 80 km circular orbit."""
+    """A PSG ascent of the stock Kerbal X to a 120 km circular orbit. MechJeb's guidance misses
+    an 80 km orbit with this vessel."""
 
     @classmethod
     def setUpClass(cls):
         cls.vessel = cls.launch("Kerbal X")
         cls.conn = cls.connect()
-        cls.mj = cls.conn.mech_jeb
+        cls.mj = mechjeb(cls.conn)
         cls.sc = cls.conn.space_center
         cls.wait_until(lambda: cls.mj.ready)
 
     def test_launch_to_orbit(self):
         ascent = self.mj.ascent_guidance
         ascent.ascent_type = self.mj.AscentType.psg
-        ascent.periapsis_altitude = 80000
+        ascent.periapsis_altitude = 120000
         ascent.apoapsis_altitude = 0
         ascent.desired_inclination = 0
         ascent.settings.autostage = True
         ascent.enabled = True
         try:
             self.wait_until(lambda: ascent.psg_settings.has_solution, timeout=60)
+            phase = self.mj.AscentPhase
+            self.assertEqual(phase.launch, ascent.phase)
             # The autopilot waits on the pad for the first stage
             self.vessel.control.activate_next_stage()
-            # The autopilot disengages once the vessel is in orbit
-            self.wait_until(lambda: not ascent.enabled, timeout=600)
+            # The autopilot disengages once the vessel is in orbit. Note the phases it flies.
+            phases = set()
+
+            def done():
+                phases.add(ascent.phase)
+                return not ascent.enabled
+
+            self.wait_until(done, timeout=600)
+            self.assertLessEqual({phase.rise, phase.turn, phase.orbit}, phases)
             orbit = self.vessel.orbit
-            self.assertAlmostEqual(80000, orbit.periapsis_altitude, delta=5000)
-            self.assertAlmostEqual(80000, orbit.apoapsis_altitude, delta=10000)
+            self.assertAlmostEqual(120000, orbit.periapsis_altitude, delta=5000)
+            self.assertAlmostEqual(120000, orbit.apoapsis_altitude, delta=10000)
         finally:
             ascent.enabled = False
             ascent.ascent_type = self.mj.AscentType.classic

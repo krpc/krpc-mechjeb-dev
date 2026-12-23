@@ -53,7 +53,7 @@ namespace KRPC.MechJeb
                 if (operation.GetType ().Name == name)
                     return operation;
             }
-            throw new MJServiceException ("MechJeb operation " + name + " not found");
+            throw MechJeb.MemberMissing (name);
         }
 
         /// <summary>
@@ -231,6 +231,27 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
+        /// The time to burn a change in velocity, and the time into that burn at which half
+        /// of it is made, both in seconds. The node executor starts a burn that half-burn time
+        /// before its node.
+        /// </summary>
+        /// <param name="deltaV">The change in velocity, in meters per second.</param>
+        /// <remarks>
+        /// MechJeb's estimate, from its stage statistics: the burn uses the stages in order,
+        /// with the thrust limit on the current stage and the autostaging delays. With
+        /// <see cref="RCSOnly"/>, it uses the RCS thrusters. The statistics update in the
+        /// background, so just after the vessel changes the estimate can be for the vessel
+        /// as it was.
+        /// </remarks>
+        [KRPCMethod]
+        public Tuple<double, double> BurnDuration (double deltaV)
+        {
+            if (double.IsNaN (deltaV) || double.IsInfinity (deltaV) || deltaV < 0)
+                throw new ArgumentException ("The change in velocity must be finite and not negative");
+            return NodeExecutor.BurnDuration (deltaV);
+        }
+
+        /// <summary>
         /// Whether a maneuver node is being executed.
         /// </summary>
         [KRPCProperty]
@@ -294,6 +315,10 @@ namespace KRPC.MechJeb
         /// <summary>
         /// Whether to burn with the RCS thrusters in place of the engines.
         /// </summary>
+        /// <remarks>
+        /// The circularization of the <see cref="AscentType.Classic"/> ascent and the
+        /// rendezvous autopilot turn it off before they burn.
+        /// </remarks>
         [KRPCProperty]
         public bool RCSOnly {
             get { return NodeExecutor.RCSOnly; }

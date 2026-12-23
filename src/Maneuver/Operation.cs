@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
 using KRPC.SpaceCenter.Services;
 using KRPC.Utils;
@@ -37,15 +38,16 @@ namespace KRPC.MechJeb.Maneuver
     }
 
     /// <summary>
-    /// An operation of the maneuver planner.
+    /// The base class of the operations of the maneuver planner.
     /// </summary>
+    [KRPCClass (Service = "MechJeb")]
     public abstract class Operation
     {
         static Type operationException;
         static Func<object, string> errorMessage;
         static Action<object, string> setErrorMessage;
         static Func<object, List<ManeuverNode>> getManeuverNodes;
-        static Func<object, global::Orbit, double, object, IEnumerable> makeNodesImpl;
+        static Func<object, global::Orbit, double, object, IEnumerable> makeNodes;
         static Func<global::Vessel, global::Orbit, Vector3d, double, ManeuverNode> placeManeuverNode;
         static Func<object, Vector3d> dV;
         static Func<object, double> uT;
@@ -57,7 +59,7 @@ namespace KRPC.MechJeb.Maneuver
             errorMessage = type.Method<Func<object, string>> ("GetErrorMessage");
             setErrorMessage = type.Setter<object, string> ("ErrorMessage");
             getManeuverNodes = Bindings.Type ("MuMech.MechJebModuleManeuverPlanner").Method<Func<object, List<ManeuverNode>>> ("GetManeuverNodes");
-            makeNodesImpl = type.Method<Func<object, global::Orbit, double, object, IEnumerable>> ("MakeNodesImpl");
+            makeNodes = type.Method<Func<object, global::Orbit, double, object, IEnumerable>> ("MakeNodes");
             placeManeuverNode = Bindings.Type ("MuMech.VesselExtensions").Method<Func<global::Vessel, global::Orbit, Vector3d, double, ManeuverNode>> ("PlaceManeuverNode");
             var parameters = Bindings.Type ("MuMech.ManeuverParameters");
             dV = parameters.Getter<object, Vector3d> ("dV");
@@ -111,7 +113,9 @@ namespace KRPC.MechJeb.Maneuver
         /// <returns>The maneuver nodes.</returns>
         /// <remarks>
         /// The nodes follow the vessel's last maneuver node, if it has one. A warning may be
-        /// left in <c>ErrorMessage</c>.
+        /// left in <c>ErrorMessage</c>. A burn at a time picked with
+        /// the operation's <see cref="TimedOperation.TimeSelector"/> that falls after the orbit's change of sphere of
+        /// influence is made on the orbit after it, with a notice in <c>ErrorMessage</c>.
         /// </remarks>
         [KRPCMethod]
         public IList<Node> MakeNodes ()
@@ -137,13 +141,18 @@ namespace KRPC.MechJeb.Maneuver
                         throw new OperationException ("The last maneuver node has no orbit after it");
                 }
                 Prepare (instance, orbit, time);
-                parameters = makeNodesImpl (instance, orbit, time, targetController.Instance);
+                // MechJeb's checks of the nodes, and its planning of a burn after a change of
+                // sphere of influence on the orbit after it. It leaves an error in its message.
+                parameters = makeNodes (instance, orbit, time, targetController.Instance);
+                var message = errorMessage (instance);
+                if (parameters == null && !string.IsNullOrEmpty (message))
+                    throw new OperationException (message);
             } catch (OperationException exn) {
                 setErrorMessage (instance, exn.Message);
                 throw;
             } catch (Exception exn) {
                 if (operationException == null || !operationException.IsInstanceOfType (exn))
-                    throw new MJServiceException (exn.Message, exn);
+                    throw;
                 // Keep the message, as MechJeb's MakeNodes does
                 setErrorMessage (instance, exn.Message);
                 throw new OperationException (exn.Message);
@@ -154,10 +163,10 @@ namespace KRPC.MechJeb.Maneuver
             try {
                 foreach (var parameter in parameters)
                     nodes.Add (placeManeuverNode (vessel, orbit, dV (parameter), uT (parameter)));
-            } catch (Exception exn) {
+            } catch (Exception) {
                 foreach (var node in nodes)
                     node.RemoveSelf ();
-                throw new MJServiceException (exn.Message, exn);
+                throw;
             }
             return nodes.ConvertAll (node => new Node (vessel, node));
         }
@@ -172,8 +181,9 @@ namespace KRPC.MechJeb.Maneuver
     }
 
     /// <summary>
-    /// An operation of the maneuver planner that happens at a selected time.
+    /// The base class of the operations of the maneuver planner that happen at a selected time.
     /// </summary>
+    [KRPCClass (Service = "MechJeb")]
     public abstract class TimedOperation : Operation
     {
         internal TimedOperation (string name) : base (name)

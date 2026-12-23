@@ -25,7 +25,7 @@ Contents
 
 * :doc:`clients` says how each client picks up the service's API.
 * :doc:`api` has the API in each client language.
-* :doc:`tutorials/mechjeb` flies a craft to Minmus with the service, in Python.
+* :doc:`tutorials/mechjeb` flies a craft to Minmus with the service, in each client language.
 
 .. toctree::
    :hidden:

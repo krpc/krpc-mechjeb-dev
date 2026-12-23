@@ -1,4 +1,4 @@
-"""The game the tests run against: KSP with the pinned kRPC release, this repository's MechJeb
+"""The game the tests run against: KSP with the pinned kRPC, this repository's MechJeb
 service in place of kRPC's, and the pinned MechJeb dev build.
 
 ``--mechjeb=release`` installs the MechJeb release kRPC's registry pins in place of the dev

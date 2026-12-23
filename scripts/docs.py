@@ -31,6 +31,8 @@ LANGUAGES = {
     "java": "Java",
     "js": "JavaScript",
     "lua": "Lua",
+    "go": "Go",
+    "rust": "Rust",
     "http": "HTTP",
 }
 

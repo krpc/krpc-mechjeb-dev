@@ -20,6 +20,21 @@ Pin the latest build, or a given one:
 
 The new pin fetches the build from MechJeb until its release mirrors it.
 
+## Review the Changes
+
+Write MechJeb's commits and C# diff since the last release into `build/update/`:
+
+```
+.venv/bin/python scripts/update.py diff
+```
+
+`log.txt` holds the commits, and `api.diff` the C# changes. Most of a diff is mechanical, so
+start from MechJeb's release notes and pull requests. The release page of each new build,
+`gh release view <tag> -R MuMech/MechJeb2`, lists the PRs it brought, and
+`gh pr view <n> -R MuMech/MechJeb2` describes each one. Look for bound members that were
+renamed or removed, by grepping `api.diff` for the bound names, changes in what an exposed
+feature does, and new features worth exposing.
+
 ## Test in Game
 
 Run the whole suite against the new pin:
@@ -32,17 +47,6 @@ KSP_DIR=/path/to/KSP .venv/bin/pytest
 either a change in MechJeb's behavior or a flaky test, as listed in PORTING.md. Re-run the test
 alone, and with `--mechjeb=release`, to tell them apart.
 
-## Review the Changes
-
-Write MechJeb's commits and C# diff since the last release into `build/update/`:
-
-```
-.venv/bin/python scripts/update.py diff
-```
-
-`log.txt` holds the commits, and `api.diff` the C# changes. Look for bound members that were
-renamed or removed, changes in what an exposed feature does, and new features worth exposing.
-
 ## Change the Service
 
 Fix the bindings, and add the features chosen, with tests and examples. Record each user-facing
@@ -50,6 +54,10 @@ change under a `## [Unreleased]` section of CHANGELOG.md, and each upstream prob
 PORTING.md.
 
 ## Release
+
+A release needs a released kRPC. While `pins.toml` pins an unreleased one, built by
+`scripts/krpc_dev.py`, pin kRPC's release first: its version, the tag's commit, the archive's URL
+and its sha256.
 
 Set the version, in a commit `Release vX.Y.Z` at the end of the branch:
 

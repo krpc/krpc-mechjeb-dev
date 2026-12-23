@@ -1,6 +1,6 @@
 using System;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -19,17 +19,20 @@ namespace KRPC.MechJeb
         const string autopilotName = "MechJebModulePSGAutopilot";
 
         static Field<object, double> pitchStartHeight;
-        static Field<object, double> pitchRate;
         static Field<object, double> spinupLeadTime;
         static Field<object, double> spinupAngularVelocity;
         static Field<object, double> dragCoefficient;
         static Field<object, double> referenceArea;
         static Field<object, bool> autoAero;
         static Field<object, double> limitQa;
+        static Field<object, double> closedLoopThreshold;
         static Field<object, double> minDeltaV;
         static Field<object, double> maxCoast;
         static Field<object, double> minCoast;
         static Field<object, double> ullageLeadTime;
+        static Field<object, int> progressSteps;
+        static Field<object, double> progressStepsDone;
+        static Field<object, string> progressStepName;
         static Func<object, bool> hasSolution;
         static Func<object, string> guidanceStatus;
         static Func<object, double> tgo;
@@ -41,7 +44,6 @@ namespace KRPC.MechJeb
         {
             var settings = Bindings.Type ("MuMech.MechJebModuleAscentSettings");
             pitchStartHeight = Bindings.EditableDouble (settings, "PitchStartHeight");
-            pitchRate = Bindings.EditableDouble (settings, "PitchRate");
             spinupLeadTime = Bindings.EditableDouble (settings, "SpinupLeadTime");
             spinupAngularVelocity = Bindings.EditableDouble (settings, "SpinupAngularVelocity");
             var simulation = Bindings.Type ("MuMech." + simulationName);
@@ -49,9 +51,13 @@ namespace KRPC.MechJeb
             referenceArea = Bindings.EditableDouble (simulation, "Aref");
             autoAero = simulation.Field<object, bool> ("AutoAero");
             limitQa = Bindings.EditableDouble (simulation, "LimitQa");
+            closedLoopThreshold = Bindings.EditableDouble (simulation, "ClosedLoopThreshold");
             minDeltaV = Bindings.EditableDouble (simulation, "MinDeltaV");
             maxCoast = Bindings.EditableDouble (simulation, "MaxCoast");
             minCoast = Bindings.EditableDouble (simulation, "MinCoast");
+            progressSteps = simulation.Field<object, int> ("ProgressSteps");
+            progressStepsDone = simulation.Field<object, double> ("ProgressStepsDone");
+            progressStepName = simulation.Field<object, string> ("ProgressStepName");
             var autopilot = Bindings.Type ("MuMech." + autopilotName);
             ullageLeadTime = Bindings.EditableDouble (autopilot, "UllageLeadTime");
             hasSolution = autopilot.Getter<object, bool> ("HasSolution");
@@ -75,21 +81,12 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
-        /// The height above the launch site at which the pitch program starts, in meters.
+        /// The height above the launch site at which the pitchover starts, in meters.
         /// </summary>
         [KRPCProperty]
         public double PitchStartHeight {
             get { return pitchStartHeight.Get (Settings); }
             set { pitchStartHeight.Set (Settings, value); }
-        }
-
-        /// <summary>
-        /// The pitch rate of the pitch program, in <unit>deg/s</unit>.
-        /// </summary>
-        [KRPCProperty]
-        public double PitchRate {
-            get { return pitchRate.Get (Settings); }
-            set { pitchRate.Set (Settings, value); }
         }
 
         /// <summary>
@@ -133,6 +130,20 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
+        /// The dynamic pressure at which guidance takes over from the gravity turn, once the
+        /// vessel is past its maximum dynamic pressure, in pascals.
+        /// </summary>
+        /// <remarks>
+        /// A higher value hands over sooner. Guidance also takes over at the speed its plan
+        /// gives, if the vessel reaches that first. MechJeb uses 100 for a lower value.
+        /// </remarks>
+        [KRPCProperty]
+        public double ClosedLoopThreshold {
+            get { return closedLoopThreshold.Get (Simulation); }
+            set { closedLoopThreshold.Set (Simulation, value); }
+        }
+
+        /// <summary>
         /// The smallest delta-v of a stage that guidance plans with, in <unit>m/s</unit>.
         /// </summary>
         [KRPCProperty]
@@ -169,8 +180,13 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
-        /// The time before staging at which the spin-up starts, in seconds.
+        /// The length of the end of a guided coast in which the vessel turns to the next burn
+        /// and spins up, in seconds.
         /// </summary>
+        /// <remarks>
+        /// The spin is held through the unguided burns after the coast, and ends at the next
+        /// guided burn. The spin-up does not start under thrust.
+        /// </remarks>
         [KRPCProperty]
         public double SpinupLeadTime {
             get { return spinupLeadTime.Get (Settings); }
@@ -196,8 +212,42 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
+        /// The number of steps of the first solve of guidance, which MechJeb's window shows
+        /// before liftoff. 0 while no first solve runs.
+        /// </summary>
+        [KRPCProperty]
+        public int ProgressSteps {
+            get { return progressSteps.Get (Simulation); }
+        }
+
+        /// <summary>
+        /// The steps of the first solve done, with a half for the step running: 1.5 while
+        /// the second runs. 0 while no first solve runs.
+        /// </summary>
+        [KRPCProperty]
+        public double ProgressStepsDone {
+            get { return progressStepsDone.Get (Simulation); }
+        }
+
+        /// <summary>
+        /// What the step of the first solve that runs now does, such as
+        /// <c>Adding the unguided stages</c>. An empty string while no first solve runs.
+        /// </summary>
+        [KRPCProperty]
+        public string ProgressStepName {
+            get { return progressStepName.Get (Simulation) ?? string.Empty; }
+        }
+
+        /// <summary>
         /// The status of guidance.
         /// </summary>
+        /// <remarks>
+        /// Before liftoff it is <c>ENABLED</c> until there is a solution, then
+        /// <c>INITIALIZED</c> while the launch is held, and <c>BURNING</c> from the ignition
+        /// on, through the vertical ascent, pitchover and gravity turn. Later it is one of
+        /// <c>BURNING</c>, <c>COASTING</c>, <c>TERMINAL_STAGING</c>, <c>TERMINAL</c>,
+        /// <c>TERMINAL_RCS</c> and <c>FINISHED</c>.
+        /// </remarks>
         [KRPCProperty]
         public string GuidanceStatus {
             get { return guidanceStatus (Autopilot) ?? string.Empty; }

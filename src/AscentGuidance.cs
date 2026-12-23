@@ -1,6 +1,6 @@
 using System;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -12,7 +12,7 @@ namespace KRPC.MechJeb
     /// for how to set up this autopilot.
     /// </remarks>
     [KRPCClass (Service = "MechJeb")]
-    public sealed class AscentGuidance : KRPCComputerModule
+    public sealed class AscentGuidance : ComputerModule
     {
         const string settingsName = "MechJebModuleAscentSettings";
         const string classicName = "MechJebModuleAscentClassicAutopilot";
@@ -26,6 +26,9 @@ namespace KRPC.MechJeb
         static Func<object, object> autopilot;
         static Func<object, object> status;
         static Func<object, string> statusText;
+        static Func<object, int> phase;
+        static Func<object, int, bool> skips;
+        static Func<object, string> detail;
 
         static Field<object, int> ascentType;
         static Field<object, double> desiredOrbitAltitude;
@@ -59,6 +62,10 @@ namespace KRPC.MechJeb
             autopilot = settings.Getter<object, object> ("AscentAutopilot");
             status = Bindings.Type ("MuMech.IAscentAutopilot").Getter<object, object> ("Status");
             statusText = Bindings.Type ("MuMech.AscentStatus").Getter<object, string> ("Text");
+            var ascentAutopilot = Bindings.Type ("MuMech.IAscentAutopilot");
+            phase = ascentAutopilot.Getter<object, int> ("Phase");
+            skips = ascentAutopilot.Method<Func<object, int, bool>> ("Skips");
+            detail = ascentAutopilot.Getter<object, string> ("Detail");
 
             ascentType = settings.Field<object, int> ("AscentType");
             desiredOrbitAltitude = Bindings.EditableDouble (settings, "DesiredOrbitAltitude");
@@ -139,6 +146,38 @@ namespace KRPC.MechJeb
         [KRPCProperty]
         public string Status {
             get { return statusText (status (Instance)); }
+        }
+
+        /// <summary>
+        /// The phase of the ascent, the same for both ascent types.
+        /// </summary>
+        [KRPCProperty]
+        public AscentPhase Phase {
+            get { return (AscentPhase)phase (Instance); }
+        }
+
+        /// <summary>
+        /// Whether the engaged ascent will not fly a phase, such as the coast of a plan without
+        /// one. MechJeb's window strikes it through. False while the autopilot is disengaged.
+        /// </summary>
+        /// <param name="phase">The phase.</param>
+        [KRPCMethod]
+        public bool Skips (AscentPhase phase)
+        {
+            return skips (Instance, (int)phase);
+        }
+
+        /// <summary>
+        /// What the ascent does now, with its numbers, such as
+        /// <c>Gravity turn: apoapsis 48.2 of 80 km</c>. It is <see cref="Status"/> where there
+        /// is nothing more to say.
+        /// </summary>
+        [KRPCProperty]
+        public string Detail {
+            get {
+                var instance = Instance;
+                return detail (instance) ?? statusText (status (instance));
+            }
         }
 
         /// <summary>
@@ -259,7 +298,10 @@ namespace KRPC.MechJeb
         /// <summary>
         /// Whether to aim for <see cref="ArgumentOfPeriapsis"/>.
         /// </summary>
-        /// <remarks>Applies to the <see cref="AscentType.PSG"/> ascent.</remarks>
+        /// <remarks>
+        /// Applies to the <see cref="AscentType.PSG"/> ascent. Ignored for an equatorial or
+        /// nearly circular orbit, which has no argument of periapsis.
+        /// </remarks>
         [KRPCProperty]
         public bool ArgumentOfPeriapsisFlag {
             get { return argumentOfPeriapsisFlag.Get (Simulation); }
@@ -452,6 +494,43 @@ namespace KRPC.MechJeb
         /// <see cref="AscentGuidance.LaunchToLan"/>.
         /// </summary>
         Lan
+    }
+
+    /// <summary>
+    /// The phase of an ascent. See <see cref="AscentGuidance.Phase"/>.
+    /// </summary>
+    [KRPCEnum (Service = "MechJeb")]
+    public enum AscentPhase
+    {
+        /// <summary>
+        /// The autopilot is disengaged.
+        /// </summary>
+        None,
+
+        /// <summary>
+        /// Waiting for, or making, the launch.
+        /// </summary>
+        Launch,
+
+        /// <summary>
+        /// The vertical ascent off the pad.
+        /// </summary>
+        Rise,
+
+        /// <summary>
+        /// The gravity turn, burning toward the target orbit.
+        /// </summary>
+        Turn,
+
+        /// <summary>
+        /// A coast, such as to the edge of the atmosphere, or between burns.
+        /// </summary>
+        Coast,
+
+        /// <summary>
+        /// The final burn into orbit, such as the circularization.
+        /// </summary>
+        Orbit
     }
 
     /// <summary>

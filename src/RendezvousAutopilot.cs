@@ -1,6 +1,6 @@
 using System;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -8,7 +8,7 @@ namespace KRPC.MechJeb
     /// The rendezvous autopilot, which brings the vessel close to the target vessel.
     /// </summary>
     [KRPCClass (Service = "MechJeb")]
-    public sealed class RendezvousAutopilot : KRPCComputerModule
+    public sealed class RendezvousAutopilot : ComputerModule
     {
         static Field<object, double> desiredDistance;
         static Field<object, double> maxPhasingOrbits;

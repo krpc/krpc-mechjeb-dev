@@ -1,12 +1,12 @@
 using System;
-using KRPC.Utils;
+using KRPC.Mods;
 
 namespace KRPC.MechJeb
 {
     /// <summary>
     /// MechJeb's maneuver node executor, which the maneuver planner's window controls.
     /// </summary>
-    sealed class NodeExecutor : ComputerModule
+    sealed class NodeExecutor : ModuleWrapper
     {
         static Field<object, bool> autowarp;
         static Field<object, double> leadTime;
@@ -18,6 +18,9 @@ namespace KRPC.MechJeb
         static Action<object, object> executeOneNode;
         static Action<object, object> executeAllNodes;
         static Action<object> abort;
+        static BurnDurationFunc burnDuration;
+
+        delegate double BurnDurationFunc (object instance, double dV, out double halfBurnTime);
 
         internal static new void Load ()
         {
@@ -32,6 +35,7 @@ namespace KRPC.MechJeb
             executeOneNode = type.Method<Action<object, object>> ("ExecuteOneNode");
             executeAllNodes = type.Method<Action<object, object>> ("ExecuteAllNodes");
             abort = type.Method<Action<object>> ("Abort");
+            burnDuration = type.Method<BurnDurationFunc> ("BurnDuration");
         }
 
         static readonly NodeExecutor executor = new NodeExecutor ();
@@ -97,6 +101,13 @@ namespace KRPC.MechJeb
         internal static void Abort ()
         {
             abort (executor.Instance);
+        }
+
+        internal static Tuple<double, double> BurnDuration (double deltaV)
+        {
+            double halfBurnTime;
+            var duration = burnDuration (executor.Instance, deltaV, out halfBurnTime);
+            return Tuple.Create (duration, halfBurnTime);
         }
 
         // MechJeb enables the executor before it reads the first node

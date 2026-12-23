@@ -1,6 +1,6 @@
 using System;
+using KRPC.Mods;
 using KRPC.Service.Attributes;
-using KRPC.Utils;
 
 namespace KRPC.MechJeb
 {
@@ -8,7 +8,7 @@ namespace KRPC.MechJeb
     /// The Ascent Settings window, which holds the settings shared by the ascent types.
     /// </summary>
     [KRPCClass (Service = "MechJeb")]
-    public sealed class AscentSettings : ComputerModule
+    public sealed class AscentSettings : ModuleWrapper
     {
         static Field<object, bool> forceRoll;
         static Field<object, double> verticalRoll;
@@ -56,7 +56,10 @@ namespace KRPC.MechJeb
         /// <summary>
         /// The roll during the vertical climb, in degrees.
         /// </summary>
-        /// <remarks>Requires <see cref="ForceRoll"/>.</remarks>
+        /// <remarks>
+        /// Applies to the <see cref="AscentType.Classic"/> ascent. Requires
+        /// <see cref="ForceRoll"/>.
+        /// </remarks>
         [KRPCProperty]
         public double VerticalRoll {
             get { return verticalRoll.Get (Instance); }
@@ -76,7 +79,10 @@ namespace KRPC.MechJeb
         /// <summary>
         /// The altitude above which the autopilot controls the roll, in meters.
         /// </summary>
-        /// <remarks>Requires <see cref="ForceRoll"/>.</remarks>
+        /// <remarks>
+        /// Applies to the <see cref="AscentType.Classic"/> ascent. Requires
+        /// <see cref="ForceRoll"/>.
+        /// </remarks>
         [KRPCProperty]
         public double RollAltitude {
             get { return rollAltitude.Get (Instance); }

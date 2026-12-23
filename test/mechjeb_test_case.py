@@ -5,22 +5,34 @@ sys.path, so the test modules import it by its name.
 """
 
 import os
+from typing import TYPE_CHECKING, cast
 
 from krpctools.game.ksp import TestCase
 
+if TYPE_CHECKING:
+    # This service's stub, from scripts/stubs.py. The connection is typed with the MechJeb
+    # service of the kRPC release, which lacks the members this service adds.
+    from krpc_mechjeb_dev import MechJeb
+
 CRAFT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "craft")
+
+
+def mechjeb(conn) -> MechJeb:
+    """The connection's MechJeb service, typed with this service's stub."""
+    return cast("MechJeb", conn.mech_jeb)
 
 
 class MechJebTestCase(TestCase):
     """A vessel with MechJeb on the launch pad."""
 
     mods = ["MechJeb"]
+    craft = "Basic"
 
     @classmethod
     def setUpClass(cls):
-        cls.vessel = cls.launch("Basic", directory=CRAFT)
+        cls.vessel = cls.launch(cls.craft, directory=CRAFT)
         cls.conn = cls.connect()
-        cls.mj = cls.conn.mech_jeb
+        cls.mj = mechjeb(cls.conn)
         cls.sc = cls.conn.space_center
         cls.wait_until(lambda: cls.mj.ready)
 

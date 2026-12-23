@@ -5,7 +5,8 @@ Each kRPC client ships stubs of kRPC's MechJeb service, the API for MechJeb 2.15
 has the API for MechJeb's dev builds. Each `release
 <https://github.com/krpc/krpc-mechjeb-dev/releases>`_ of the service has an archive of the stub
 for each client, ``krpc-mechjeb-dev-<client>-<version>.zip``, which takes the place of the
-client's. Lua needs none.
+client's. Lua needs none. The examples in the API reference and the tutorial use the stubs as
+this page describes.
 
 Python
 ------
@@ -99,3 +100,42 @@ Lua
 ---
 
 The client builds the service from the server when it connects, and has no stub to replace.
+
+Go
+--
+
+The client's module has kRPC's stub as the package ``github.com/krpc/krpc-go/ksp/mechjeb``. The
+archive holds the package ``mechjeb``, in ``mechjeb/mechjeb.go``. Put its folder in your module,
+and import it by your module's path in place of the client's package. In a module named
+``example``:
+
+.. code-block:: go
+
+   import (
+   	"example/mechjeb"
+   	"github.com/krpc/krpc-go"
+   )
+
+   mj := mechjeb.New(conn)
+
+The package imports the client, and its SpaceCenter package, from ``github.com/krpc/krpc-go``.
+
+Rust
+----
+
+The client's crate has kRPC's stub as the module ``krpc::mech_jeb``. Add the archive's
+``mech_jeb.rs`` to your crate as a module, and use it in place of the crate's:
+
+.. code-block:: rust
+
+   #[allow(dead_code)]
+   mod mech_jeb;
+
+   use mech_jeb::MechJeb;
+
+   let mj = MechJeb::new(&conn);
+
+The attribute stops the compiler warning about the members your program does not use. The module
+names the client's types through its library, ``krpc``, and SpaceCenter's through
+``krpc::space_center``, so the crate's ``space-center`` feature stays on. The ``mech-jeb``
+feature, kRPC's stub, can be turned off.
