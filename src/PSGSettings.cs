@@ -19,7 +19,6 @@ namespace KRPC.MechJeb
         const string autopilotName = "MechJebModulePSGAutopilot";
 
         static Field<object, double> pitchStartHeight;
-        static Field<object, double> pitchRate;
         static Field<object, double> spinupLeadTime;
         static Field<object, double> spinupAngularVelocity;
         static Field<object, double> dragCoefficient;
@@ -45,7 +44,6 @@ namespace KRPC.MechJeb
         {
             var settings = Bindings.Type ("MuMech.MechJebModuleAscentSettings");
             pitchStartHeight = Bindings.EditableDouble (settings, "PitchStartHeight");
-            pitchRate = Bindings.EditableDouble (settings, "PitchRate");
             spinupLeadTime = Bindings.EditableDouble (settings, "SpinupLeadTime");
             spinupAngularVelocity = Bindings.EditableDouble (settings, "SpinupAngularVelocity");
             var simulation = Bindings.Type ("MuMech." + simulationName);
@@ -89,15 +87,6 @@ namespace KRPC.MechJeb
         public double PitchStartHeight {
             get { return pitchStartHeight.Get (Settings); }
             set { pitchStartHeight.Set (Settings, value); }
-        }
-
-        /// <summary>
-        /// The pitch rate of the pitch program, in <unit>deg/s</unit>.
-        /// </summary>
-        [KRPCProperty]
-        public double PitchRate {
-            get { return pitchRate.Get (Settings); }
-            set { pitchRate.Set (Settings, value); }
         }
 
         /// <summary>

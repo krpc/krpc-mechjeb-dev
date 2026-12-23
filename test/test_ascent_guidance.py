@@ -52,7 +52,6 @@ class TestAscentGuidance(MechJebTestCase):
                 (classic, "angle_of_attack_limit_fadeout_pressure", 1234),
                 (classic, "skip_circularization", True),
                 (psg, "pitch_start_height", 123),
-                (psg, "pitch_rate", 0.75),
                 (psg, "drag_coefficient", 0.75),
                 (psg, "reference_area", 12),
                 (psg, "auto_aero", False),

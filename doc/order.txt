@@ -124,7 +124,6 @@ MechJeb.ClassicPath.AngleOfAttackLimitFadeoutPressure
 MechJeb.ClassicPath.SkipCircularization
 MechJeb.PSGSettings
 MechJeb.PSGSettings.PitchStartHeight
-MechJeb.PSGSettings.PitchRate
 MechJeb.PSGSettings.DragCoefficient
 MechJeb.PSGSettings.ReferenceArea
 MechJeb.PSGSettings.AutoAero
