@@ -26,6 +26,7 @@ namespace KRPC.MechJeb
         static Field<object, double> referenceArea;
         static Field<object, bool> autoAero;
         static Field<object, double> limitQa;
+        static Field<object, double> closedLoopThreshold;
         static Field<object, double> minDeltaV;
         static Field<object, double> maxCoast;
         static Field<object, double> minCoast;
@@ -52,6 +53,7 @@ namespace KRPC.MechJeb
             referenceArea = Bindings.EditableDouble (simulation, "Aref");
             autoAero = simulation.Field<object, bool> ("AutoAero");
             limitQa = Bindings.EditableDouble (simulation, "LimitQa");
+            closedLoopThreshold = Bindings.EditableDouble (simulation, "ClosedLoopThreshold");
             minDeltaV = Bindings.EditableDouble (simulation, "MinDeltaV");
             maxCoast = Bindings.EditableDouble (simulation, "MaxCoast");
             minCoast = Bindings.EditableDouble (simulation, "MinCoast");
@@ -136,6 +138,20 @@ namespace KRPC.MechJeb
         public double LimitQAlpha {
             get { return limitQa.Get (Simulation); }
             set { limitQa.Set (Simulation, value); }
+        }
+
+        /// <summary>
+        /// The dynamic pressure at which guidance takes over from the gravity turn, once the
+        /// vessel is past its maximum dynamic pressure, in pascals.
+        /// </summary>
+        /// <remarks>
+        /// A higher value hands over sooner. Guidance also takes over at the speed its plan
+        /// gives, if the vessel reaches that first. MechJeb uses 100 for a lower value.
+        /// </remarks>
+        [KRPCProperty]
+        public double ClosedLoopThreshold {
+            get { return closedLoopThreshold.Get (Simulation); }
+            set { closedLoopThreshold.Set (Simulation, value); }
         }
 
         /// <summary>

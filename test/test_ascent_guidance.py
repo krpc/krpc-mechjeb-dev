@@ -57,6 +57,7 @@ class TestAscentGuidance(MechJebTestCase):
                 (psg, "reference_area", 12),
                 (psg, "auto_aero", False),
                 (psg, "limit_q_alpha", 1234.5),
+                (psg, "closed_loop_threshold", 1234.5),
                 (psg, "min_delta_v", 12.5),
                 (psg, "max_coast", 123),
                 (psg, "min_coast", 12),

@@ -129,6 +129,7 @@ MechJeb.PSGSettings.DragCoefficient
 MechJeb.PSGSettings.ReferenceArea
 MechJeb.PSGSettings.AutoAero
 MechJeb.PSGSettings.LimitQAlpha
+MechJeb.PSGSettings.ClosedLoopThreshold
 MechJeb.PSGSettings.MinDeltaV
 MechJeb.PSGSettings.MaxCoast
 MechJeb.PSGSettings.MinCoast
