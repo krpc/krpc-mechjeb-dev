@@ -19,6 +19,6 @@ sha256 = "e3de286fd4bf2993e23cc996a8fe3426aa575ea0a296376b43dd2fe289826ad8"
 [mechjeb]
 version = "dev-2.16.0.0-2251"
 commit = "4a7c27f70f8692eab16ff7a955f521f5bf3c5233"
-url = "https://github.com/MuMech/MechJeb2/releases/download/dev-2.16.0.0-2251/MechJeb2-dev-2.16.0.0-2251.zip"
+url = "https://github.com/krpc/krpc-mechjeb-dev/releases/download/v1.1.0/MechJeb2-dev-2.16.0.0-2251.zip"
 upstream = "https://github.com/MuMech/MechJeb2/releases/download/dev-2.16.0.0-2251/MechJeb2-dev-2.16.0.0-2251.zip"
 sha256 = "5d426d4d1997ea81f9ee365f8eb16a09b72e64f05b0c49a3d3012d610ab07f5c"
