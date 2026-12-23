@@ -81,7 +81,7 @@ namespace KRPC.MechJeb
         }
 
         /// <summary>
-        /// The height above the launch site at which the pitch program starts, in meters.
+        /// The height above the launch site at which the pitchover starts, in meters.
         /// </summary>
         [KRPCProperty]
         public double PitchStartHeight {
@@ -244,7 +244,7 @@ namespace KRPC.MechJeb
         /// <remarks>
         /// Before liftoff it is <c>ENABLED</c> until there is a solution, then
         /// <c>INITIALIZED</c> while the launch is held, and <c>BURNING</c> from the ignition
-        /// on, through the vertical ascent and the pitch program. Later it is one of
+        /// on, through the vertical ascent, pitchover and gravity turn. Later it is one of
         /// <c>BURNING</c>, <c>COASTING</c>, <c>TERMINAL_STAGING</c>, <c>TERMINAL</c>,
         /// <c>TERMINAL_RCS</c> and <c>FINISHED</c>.
         /// </remarks>

@@ -26,10 +26,18 @@ The changes kRPC's service made before then are in kRPC's own changelog.
 - `PSGSettings.SpinupLeadTime` is the end of a guided coast in which the vessel turns and spins
   up, and the spin is held through the unguided burns after it, as in MechJeb dev-2.16.0.0-2206
 - `PSGSettings.GuidanceStatus` is `ENABLED`, `INITIALIZED` and then `BURNING` before liftoff,
-  and `BURNING` through the vertical ascent and pitch program, as in MechJeb dev-2.16.0.0-2189.
-  The PSG ascent holds the launch until it has a solution
-- `AscentGuidance.ArgumentOfPeriapsisFlag` needs a timed launch, which fixes the longitude of the
-  ascending node, as in MechJeb dev-2.16.0.0-2190
+  and `BURNING` through the vertical ascent, pitchover and gravity turn, as in MechJeb
+  dev-2.16.0.0-2189. The PSG ascent holds the launch until it has a solution
+- `AscentGuidance.ArgumentOfPeriapsisFlag` works with any launch, timed or not, as in MechJeb
+  dev-2.16.0.0-2246
+- The PSG ascent plans a pitchover and a gravity turn, and flies them without solving again until
+  guidance takes over, as in MechJeb dev-2.16.0.0-2228. It leaves the roll free in the vertical
+  ascent, so `AscentSettings.VerticalRoll` and `RollAltitude` apply to the classic ascent only,
+  and no longer plans for the ascent's dynamic pressure limit
+- A launch to the plane or LAN of a target follows the target's orbit as it precesses during the
+  countdown, as with Principia, since MechJeb dev-2.16.0.0-2245
+- `Translatron` keeps the fraction of a speed when its mode changes, as in MechJeb
+  dev-2.16.0.0-2235
 - The classic ascent's circularization and the rendezvous autopilot turn
   `ManeuverPlanner.RCSOnly` off, as in MechJeb dev-2.16.0.0-2139
 - **Breaking:** Remove `PSGSettings.PitchRate`, as PSG plans its own pitchover since MechJeb
@@ -41,7 +49,7 @@ The changes kRPC's service made before then are in kRPC's own changelog.
   lets an unexpected error from MechJeb through
 - Add `StageStats`, the delta-v, burn time, thrust and mass of each stage from MechJeb's fuel
   flow simulation, as in kRPC's MechJeb service
-- MechJeb's changes up to dev-2.16.0.0-2223 that change what the service does:
+- MechJeb's changes up to dev-2.16.0.0-2251 that change what the service does:
   - Maneuver planner: changes of periapsis, apoapsis and eccentricity and circularizations make
     the cheapest burn (2161), the transfer finds earlier windows (2162), and the operations plan
     on hyperbolic orbits (2156–2160)

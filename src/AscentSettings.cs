@@ -56,7 +56,10 @@ namespace KRPC.MechJeb
         /// <summary>
         /// The roll during the vertical climb, in degrees.
         /// </summary>
-        /// <remarks>Requires <see cref="ForceRoll"/>.</remarks>
+        /// <remarks>
+        /// Applies to the <see cref="AscentType.Classic"/> ascent. Requires
+        /// <see cref="ForceRoll"/>.
+        /// </remarks>
         [KRPCProperty]
         public double VerticalRoll {
             get { return verticalRoll.Get (Instance); }
@@ -76,7 +79,10 @@ namespace KRPC.MechJeb
         /// <summary>
         /// The altitude above which the autopilot controls the roll, in meters.
         /// </summary>
-        /// <remarks>Requires <see cref="ForceRoll"/>.</remarks>
+        /// <remarks>
+        /// Applies to the <see cref="AscentType.Classic"/> ascent. Requires
+        /// <see cref="ForceRoll"/>.
+        /// </remarks>
         [KRPCProperty]
         public double RollAltitude {
             get { return rollAltitude.Get (Instance); }

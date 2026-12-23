@@ -299,10 +299,8 @@ namespace KRPC.MechJeb
         /// Whether to aim for <see cref="ArgumentOfPeriapsis"/>.
         /// </summary>
         /// <remarks>
-        /// Applies to the <see cref="AscentType.PSG"/> ascent. Requires a timed launch,
-        /// which fixes the longitude of the ascending node: <see cref="LaunchToTargetPlane"/>,
-        /// <see cref="LaunchToTargetLan"/> or <see cref="LaunchToLan"/>. Guidance finds no
-        /// solution without one.
+        /// Applies to the <see cref="AscentType.PSG"/> ascent. Ignored for an equatorial or
+        /// nearly circular orbit, which has no argument of periapsis.
         /// </remarks>
         [KRPCProperty]
         public bool ArgumentOfPeriapsisFlag {
