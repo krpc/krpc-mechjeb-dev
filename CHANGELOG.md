@@ -1,7 +1,9 @@
 Changes relative to the MechJeb service of the kRPC release each version is built against.
 The changes kRPC's service made before then are in kRPC's own changelog.
 
-## [Unreleased]
+## [v1.1.0]
+
+Built against kRPC v0.9.0, for MechJeb dev-2.16.0.0-2251.
 
 - **Breaking:** Build against kRPC 0.9.0, which the service now needs
 - Add the base class `ComputerModule` for the modules a client can enable and disable, and the
